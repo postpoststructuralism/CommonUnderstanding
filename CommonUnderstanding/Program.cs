@@ -28,6 +28,10 @@ builder.Services.AddFeatureManagement();
 // Conversation agent — the heart of the new UX
 builder.Services.AddScoped<ConversationAgentService>();
 
+// Persistent conversation memory and journal
+builder.Services.AddScoped<ConversationPersistenceService>();
+builder.Services.AddScoped<JournalReflectionService>();
+
 // In-memory caching for graph map, stats, etc.
 builder.Services.AddMemoryCache();
 

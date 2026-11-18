@@ -482,6 +482,48 @@ namespace CommonUnderstanding.Migrations
                     b.ToTable("ConvergenceMaps");
                 });
 
+            modelBuilder.Entity("CommonUnderstanding.Models.ConversationRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AgentInternalReflection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AgentResponse")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SessionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UserMessage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("Timestamp");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "SessionId", "Timestamp");
+
+                    b.ToTable("ConversationRecords", (string)null);
+                });
+
             modelBuilder.Entity("CommonUnderstanding.Models.DialecticalSynthesis", b =>
                 {
                     b.Property<int>("Id")
@@ -806,6 +848,55 @@ namespace CommonUnderstanding.Migrations
                     b.HasIndex("CapturedAt");
 
                     b.ToTable("GraphSnapshots", (string)null);
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.JournalEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsShared")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SessionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceTurnIdsJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("SourceTurnIds");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("IsShared");
+
+                    b.HasIndex("Kind");
+
+                    b.ToTable("JournalEntries", (string)null);
                 });
 
             modelBuilder.Entity("CommonUnderstanding.Models.PersistedEmergentReport", b =>

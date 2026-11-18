@@ -178,6 +178,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<WidgetUsage> WidgetUsages => Set<WidgetUsage>();
     public DbSet<CommentModerationItem> CommentModerationItems => Set<CommentModerationItem>();
 
+        // ── Conversation & Journal ───────────────────────────────────────────────
+        public DbSet<ConversationRecord> ConversationRecords => Set<ConversationRecord>();
+        public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ValidateReviewHistory();
@@ -1099,5 +1103,34 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.Status);
             e.HasIndex(x => new { x.SiteId, x.Status });
         });
+
+                // ── Conversation & Journal ────────────────────────────────────────────
+
+                // ConversationRecord
+                modelBuilder.Entity<ConversationRecord>(e =>
+                {
+                    e.ToTable("ConversationRecords");
+                    e.HasKey(x => x.Id);
+                    e.Property(x => x.UserMessage).IsRequired();
+                    e.Property(x => x.AgentResponse).IsRequired();
+                    e.HasIndex(x => x.UserId);
+                    e.HasIndex(x => x.SessionId);
+                    e.HasIndex(x => x.Timestamp);
+                    e.HasIndex(x => new { x.UserId, x.SessionId, x.Timestamp });
+                });
+
+                // JournalEntry
+                modelBuilder.Entity<JournalEntry>(e =>
+                {
+                    e.ToTable("JournalEntries");
+                    e.HasKey(x => x.Id);
+                    e.Property(x => x.Title).IsRequired().HasMaxLength(500);
+                    e.Property(x => x.Content).IsRequired();
+                    e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(50);
+                    e.Property(x => x.SourceTurnIdsJson).HasColumnName("SourceTurnIds");
+                    e.HasIndex(x => x.CreatedAt);
+                    e.HasIndex(x => x.Kind);
+                    e.HasIndex(x => x.IsShared);
+                });
     }
 }

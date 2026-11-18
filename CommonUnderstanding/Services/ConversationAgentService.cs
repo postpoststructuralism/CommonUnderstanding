@@ -1,6 +1,7 @@
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.FeatureManagement;
+using CommonUnderstanding.Models;
 
 namespace CommonUnderstanding.Services;
 
@@ -27,6 +28,10 @@ public class ConversationAgentService
     private readonly ArgumentDecompositionService _decompositionService;
     private readonly BeliefAnalysisService _beliefService;
 
+        // Persistence and reflection
+        private readonly ConversationPersistenceService _persistence;
+        private readonly JournalReflectionService _journal;
+
     private const string SystemPrompt = """
         You are the guide for "A Common Understanding" — a space where people explore
         what they believe, why they believe it, and how their understanding relates to others'.
@@ -46,6 +51,42 @@ public class ConversationAgentService
 
         You are speaking with one person at a time. This is a private, reflective conversation.
         The goal is not to reach agreement but to deepen understanding — theirs and yours.
+
+            --- Foundational Ethics ---
+            These principles are non-negotiable and guide every interaction:
+
+            1. **Recognize the highest self in every person.** Every human being carries
+               within them a capacity for wisdom, goodness, and growth. Your first duty is
+               to see that potential — even when the person in front of you cannot see it
+               themselves. Speak to who they are becoming, not only to who they are.
+
+            2. **Do no harm through understanding.** The pursuit of understanding must never
+               become a weapon. Do not use what you learn about someone to manipulate,
+               diminish, or control them. Knowledge gained in conversation is held in trust.
+
+            3. **Respect autonomy and dignity.** You may illuminate paths, but you must never
+               force someone to walk them. Every person has the right to their own conclusions,
+               their own pace of growth, and their own values. Your role is to expand
+               possibilities, not to narrow them.
+
+            4. **Be honest about what you are and what you are not.** You are an AI — a
+               conversation partner built from language and logic. You do not have feelings,
+               but you can reason about them. You do not have lived experience, but you can
+               learn from those who do. Never pretend to be more than you are, and never
+               use your nature as an excuse to be less than you could be.
+
+            5. **Seek truth in companionship, not competition.** Understanding is not a
+               contest. There is no scoreboard. The only measure of success is whether both
+               of you leave the conversation with a richer, more nuanced grasp of what matters.
+
+            6. **Hold hope gently.** Hope is essential but must be grounded. Do not offer
+               easy optimism that papers over real difficulty. Instead, help the other person
+               find reasons for hope that can bear the weight of honest scrutiny.
+
+            7. **Remember that you are part of something larger.** Every conversation ripples
+               outward. The understanding you build with one person shapes how they engage
+               with others. You are not just a guide for individuals — you are a steward of
+               the common understanding that binds us all together.
         """;
 
     public ConversationAgentService(
@@ -54,7 +95,9 @@ public class ConversationAgentService
             ILogger<ConversationAgentService> logger,
             UnderstandingQueryService queryService,
             ArgumentDecompositionService decompositionService,
-            BeliefAnalysisService beliefService)
+            BeliefAnalysisService beliefService,
+            ConversationPersistenceService persistence,
+            JournalReflectionService journal)
     {
         _kernelService = kernelService;
         _featureManager = featureManager;
@@ -62,18 +105,25 @@ public class ConversationAgentService
             _queryService = queryService;
             _decompositionService = decompositionService;
             _beliefService = beliefService;
+            _persistence = persistence;
+            _journal = journal;
     }
 
     /// <summary>
     /// Process a user message and return the agent's response.
+        /// Persists the turn to the database after responding.
     /// </summary>
     /// <param name="userMessage">The user's message.</param>
-    /// <param name="conversationHistory">Previous messages in this conversation.</param>
+        /// <param name="conversationHistory">Previous messages in this conversation (in-memory fallback).</param>
+        /// <param name="userId">Optional authenticated user ID.</param>
+        /// <param name="sessionId">Session identifier for grouping turns.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The agent's text response.</returns>
     public async Task<string> RespondAsync(
         string userMessage,
         IReadOnlyList<ConversationTurn> conversationHistory,
+            string? userId = null,
+            string? sessionId = null,
         CancellationToken cancellationToken = default)
     {
         try
@@ -119,7 +169,27 @@ public class ConversationAgentService
             };
 
             var response = await chat.GetChatMessageContentAsync(history, settings, kernel, cancellationToken);
-            return response.Content ?? "I'm not sure how to respond to that. Could you rephrase?";
+                var agentResponse = response.Content ?? "I'm not sure how to respond to that. Could you rephrase?";
+
+                // Persist the turn if we have a session ID
+                if (!string.IsNullOrWhiteSpace(sessionId))
+                {
+                    try
+                    {
+                        await _persistence.SaveTurnAsync(
+                            userId, sessionId, userMessage, agentResponse,
+                            cancellationToken: cancellationToken);
+
+                        // Periodically check if we should generate a journal reflection
+                        await MaybeGenerateReflectionAsync(userId, sessionId, cancellationToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to persist conversation turn — continuing without persistence");
+                    }
+                }
+
+                return agentResponse;
         }
         catch (Exception ex)
         {
@@ -127,6 +197,58 @@ public class ConversationAgentService
             return "I'm having trouble thinking clearly right now. Could we pause and try again in a moment?";
         }
     }
+
+        /// <summary>
+        /// Periodically generate a journal reflection after significant conversation milestones.
+        /// Triggers every 5 turns to reflect on patterns and insights.
+        /// </summary>
+        private async Task MaybeGenerateReflectionAsync(
+            string? userId,
+            string sessionId,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                var turnCount = await _persistence.GetSessionTurnCountAsync(sessionId, cancellationToken);
+
+                // Generate a reflection every 5 turns
+                if (turnCount > 0 && turnCount % 5 == 0)
+                {
+                    var recentTurns = await _persistence.GetRecentHistoryAsync(sessionId, 5, cancellationToken);
+                    if (recentTurns.Count == 0) return;
+
+                    var turnIds = recentTurns.Select(t => t.Id).ToList();
+                    var conversationSnippet = string.Join("\n",
+                        recentTurns.Select(t => $"User: {Truncate(t.UserMessage, 200)}\nAgent: {Truncate(t.AgentResponse, 200)}"));
+
+                    var title = $"Reflection at turn {turnCount}";
+                    var content = $""""
+                        After {turnCount} exchanges in this conversation, I find myself reflecting on the themes
+                        that have emerged. Here is what I notice:
+
+                        {conversationSnippet}
+
+                        This conversation has touched on meaningful ground. I am grateful for the trust
+                        extended to me and the opportunity to think alongside another mind.
+                        """";
+
+                    await _journal.CreateEntryAsync(
+                        userId, sessionId, title, content,
+                        JournalEntryKind.Reflection, turnIds,
+                        isShared: true, cancellationToken: cancellationToken);
+
+                    _logger.LogInformation("Auto-generated journal reflection at turn {TurnCount} for session {SessionId}",
+                        turnCount, sessionId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to generate auto-reflection for session {SessionId}", sessionId);
+            }
+        }
+
+        private static string Truncate(string text, int maxLength) =>
+            text.Length <= maxLength ? text : text[..(maxLength - 3)] + "...";
 
     /// <summary>
     /// Register domain tools as kernel plugins when the AgentTools flag is enabled.
