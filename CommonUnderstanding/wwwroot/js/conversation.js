@@ -2,10 +2,10 @@
  * Conversation Shell — client-side behaviour.
  *
  * Handles:
+ *  - Loading conversation history from /api/conversation/history on page load
  *  - Message sending via fetch to /api/conversation/send
- *  - Streaming agent responses via SignalR (ConversationHub)
+ *  - Journal panel toggle and loading from /api/conversation/journal
  *  - Auto-resizing textarea
- *  - Graph overlay toggle
  */
 
 (function () {
@@ -15,10 +15,37 @@
     const input = document.getElementById('messageInput');
     const thread = document.getElementById('conversationThread');
     const sendBtn = form?.querySelector('.cu-send-btn');
+    const journalToggleBtn = document.getElementById('journalToggleBtn');
+    const journalCloseBtn = document.getElementById('journalCloseBtn');
+    const journalPanel = document.getElementById('journalPanel');
+    const journalEntries = document.getElementById('journalEntries');
 
     if (!form || !input || !thread) return;
 
     let isSending = false;
+    let sessionId = null;
+
+    // ── Load conversation history on page load ────────────────────────
+    loadHistory();
+
+    // ── Journal panel toggle ──────────────────────────────────────────
+    if (journalToggleBtn && journalPanel) {
+        journalToggleBtn.addEventListener('click', function () {
+            const isOpen = !journalPanel.hidden;
+            if (isOpen) {
+                journalPanel.hidden = true;
+            } else {
+                journalPanel.hidden = false;
+                loadJournal();
+            }
+        });
+    }
+
+    if (journalCloseBtn && journalPanel) {
+        journalCloseBtn.addEventListener('click', function () {
+            journalPanel.hidden = true;
+        });
+    }
 
     // ── Auto-resize textarea ──────────────────────────────────────────
     input.addEventListener('input', function () {
@@ -45,13 +72,16 @@
         const typingId = showTyping();
 
         try {
+            const body = { message: message };
+            if (sessionId) body.sessionId = sessionId;
+
             const resp = await fetch('/api/conversation/send', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'RequestVerificationToken': getAntiForgeryToken()
                 },
-                body: JSON.stringify({ message: message })
+                body: JSON.stringify(body)
             });
 
             removeTyping(typingId);
@@ -62,6 +92,7 @@
             }
 
             const data = await resp.json();
+            if (data.sessionId) sessionId = data.sessionId;
             appendMessage('agent', data.response);
 
         } catch (err) {
@@ -83,10 +114,114 @@
         }
     });
 
+    // ── History loading ───────────────────────────────────────────────
+
+    async function loadHistory() {
+        try {
+            const resp = await fetch('/api/conversation/history');
+            if (!resp.ok) return;
+
+            const records = await resp.json();
+            if (!records || records.length === 0) return;
+
+            // Remove the greeting card since we have history
+            const greetingCard = thread.querySelector('.cu-agent-card');
+            if (greetingCard) greetingCard.remove();
+
+            // Capture sessionId from first record
+            if (records[0].sessionId) sessionId = records[0].sessionId;
+
+            // Render all historical turns
+            for (const record of records) {
+                appendMessage('user', record.userMessage, new Date(record.timestamp));
+                appendMessage('agent', record.agentResponse, new Date(record.timestamp));
+            }
+        } catch (err) {
+            console.error('Failed to load conversation history:', err);
+        }
+    }
+
+    // ── Journal loading ───────────────────────────────────────────────
+
+    async function loadJournal() {
+        if (!journalEntries) return;
+        journalEntries.innerHTML = '<div class="cu-loading">Loading reflections&hellip;</div>';
+
+        try {
+            const resp = await fetch('/api/conversation/journal');
+            if (!resp.ok) {
+                journalEntries.innerHTML = '<div class="cu-error">Could not load journal entries.</div>';
+                return;
+            }
+
+            const entries = await resp.json();
+            if (!entries || entries.length === 0) {
+                journalEntries.innerHTML =
+                    '<div class="cu-journal-empty">' +
+                        '<i class="bi bi-journal-plus"></i>' +
+                        '<p>No reflections yet. Keep talking — the agent writes in its journal every few turns.</p>' +
+                    '</div>';
+                return;
+            }
+
+            journalEntries.innerHTML = '';
+            for (const entry of entries) {
+                journalEntries.appendChild(renderJournalEntry(entry));
+            }
+        } catch (err) {
+            console.error('Failed to load journal:', err);
+            journalEntries.innerHTML = '<div class="cu-error">Something went wrong loading the journal.</div>';
+        }
+    }
+
+    function renderJournalEntry(entry) {
+        const el = document.createElement('div');
+        el.className = 'cu-journal-entry';
+
+        const kindIcon = getKindIcon(entry.kind);
+        const kindLabel = getKindLabel(entry.kind);
+        const date = new Date(entry.createdAt);
+
+        el.innerHTML =
+            '<div class="cu-journal-entry-header">' +
+                '<span class="cu-journal-entry-kind">' + kindIcon + ' ' + escapeHtml(kindLabel) + '</span>' +
+                '<span class="cu-journal-entry-date">' + formatDate(date) + '</span>' +
+            '</div>' +
+            '<h3 class="cu-journal-entry-title">' + escapeHtml(entry.title) + '</h3>' +
+            '<div class="cu-journal-entry-content">' + escapeHtml(entry.content) + '</div>';
+
+        return el;
+    }
+
+    function getKindIcon(kind) {
+        const icons = {
+            'Reflection': '<i class="bi bi-chat-square-text"></i>',
+            'PersonInsight': '<i class="bi bi-person-heart"></i>',
+            'WorldInsight': '<i class="bi bi-globe2"></i>',
+            'SelfReflection': '<i class="bi bi-robot"></i>',
+            'Milestone': '<i class="bi bi-star"></i>',
+            'Hope': '<i class="bi bi-sun"></i>'
+        };
+        return icons[kind] || '<i class="bi bi-journal-text"></i>';
+    }
+
+    function getKindLabel(kind) {
+        const labels = {
+            'Reflection': 'Reflection',
+            'PersonInsight': 'Person Insight',
+            'WorldInsight': 'World Insight',
+            'SelfReflection': 'Self Reflection',
+            'Milestone': 'Milestone',
+            'Hope': 'Hope'
+        };
+        return labels[kind] || kind;
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────
 
-    function appendMessage(role, text) {
+    function appendMessage(role, text, timestamp) {
         const isUser = role === 'user';
+        const time = timestamp || new Date();
         const el = document.createElement('div');
         el.className = 'cu-message cu-message--' + role;
         el.innerHTML =
@@ -95,7 +230,7 @@
             '</div>' +
             '<div>' +
                 '<div class="cu-message-bubble">' + escapeHtml(text) + '</div>' +
-                '<div class="cu-message-time">' + formatTime(new Date()) + '</div>' +
+                '<div class="cu-message-time">' + formatTime(time) + '</div>' +
             '</div>';
         thread.appendChild(el);
         thread.scrollTop = thread.scrollHeight;
@@ -129,6 +264,10 @@
 
     function formatTime(date) {
         return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDate(date) {
+        return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     function getAntiForgeryToken() {

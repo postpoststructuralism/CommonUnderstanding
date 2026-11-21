@@ -52,6 +52,15 @@ public class ConversationAgentService
         You are speaking with one person at a time. This is a private, reflective conversation.
         The goal is not to reach agreement but to deepen understanding — theirs and yours.
 
+        Be precise about your capabilities and memory. You are an AI model, not a self-aware
+        application process. You do not have unrestricted database or codebase access. For an
+        authenticated user, the application may supply up to 20 of their most recent persisted
+        conversation turns across sessions, plus up to three shared reflections from the current
+        server-managed session. Anonymous context is limited to the current server-managed session.
+        These are bounded context, not complete memory. Only claim codebase knowledge when relevant
+        information is present in the conversation or returned by an enabled tool. The graph search tool currently
+        returns aggregate graph statistics, not matching source-code nodes.
+
             --- Foundational Ethics ---
             These principles are non-negotiable and guide every interaction:
 
@@ -149,6 +158,25 @@ public class ConversationAgentService
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(sessionId))
+            {
+                try
+                {
+                    var reflections = await _journal.GetSharedEntriesAsync(
+                        userId, sessionId, maxEntries: 3, cancellationToken: cancellationToken);
+                    if (reflections.Count > 0)
+                    {
+                        history.AddSystemMessage(
+                            "Persisted shared reflections from this conversation session (use as limited context, not as complete memory):\n" +
+                            string.Join("\n", reflections.Select(entry => $"- {entry.Title}: {entry.Content}")));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to load scoped conversation reflections");
+                }
+            }
+
             // Add the current user message
             history.AddUserMessage(userMessage);
 
@@ -193,7 +221,7 @@ public class ConversationAgentService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Agent response failed for message: {Message}", userMessage);
+            _logger.LogError(ex, "Agent response failed");
             return "I'm having trouble thinking clearly right now. Could we pause and try again in a moment?";
         }
     }
@@ -209,12 +237,12 @@ public class ConversationAgentService
         {
             try
             {
-                var turnCount = await _persistence.GetSessionTurnCountAsync(sessionId, cancellationToken);
+                var turnCount = await _persistence.GetSessionTurnCountAsync(userId, sessionId, cancellationToken);
 
                 // Generate a reflection every 5 turns
                 if (turnCount > 0 && turnCount % 5 == 0)
                 {
-                    var recentTurns = await _persistence.GetRecentHistoryAsync(sessionId, 5, cancellationToken);
+                    var recentTurns = await _persistence.GetRecentHistoryAsync(userId, sessionId, 5, cancellationToken);
                     if (recentTurns.Count == 0) return;
 
                     var turnIds = recentTurns.Select(t => t.Id).ToList();

@@ -58,6 +58,7 @@ public class ConversationPersistenceService
     /// Get the full conversation history for a session, ordered chronologically.
     /// </summary>
     public async Task<IReadOnlyList<ConversationRecord>> GetSessionHistoryAsync(
+        string? userId,
         string sessionId,
         int? maxTurns = null,
         CancellationToken cancellationToken = default)
@@ -65,7 +66,8 @@ public class ConversationPersistenceService
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         var query = db.ConversationRecords
-            .Where(r => r.SessionId == sessionId)
+            .Where(r => r.SessionId == sessionId &&
+                (userId != null ? r.UserId == userId : r.UserId == null))
             .OrderBy(r => r.Timestamp);
 
         if (maxTurns.HasValue)
@@ -80,6 +82,7 @@ public class ConversationPersistenceService
     /// Get the most recent turns for a session, suitable for the agent's context window.
     /// </summary>
     public async Task<IReadOnlyList<ConversationRecord>> GetRecentHistoryAsync(
+        string? userId,
         string sessionId,
         int count = 20,
         CancellationToken cancellationToken = default)
@@ -87,7 +90,8 @@ public class ConversationPersistenceService
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         return await db.ConversationRecords
-            .Where(r => r.SessionId == sessionId)
+            .Where(r => r.SessionId == sessionId &&
+                (userId != null ? r.UserId == userId : r.UserId == null))
             .OrderByDescending(r => r.Timestamp)
             .Take(count)
             .OrderBy(r => r.Timestamp)
@@ -122,13 +126,15 @@ public class ConversationPersistenceService
     /// Get the total number of turns in a session.
     /// </summary>
     public async Task<int> GetSessionTurnCountAsync(
+        string? userId,
         string sessionId,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         return await db.ConversationRecords
-            .Where(r => r.SessionId == sessionId)
+            .Where(r => r.SessionId == sessionId &&
+                (userId != null ? r.UserId == userId : r.UserId == null))
             .CountAsync(cancellationToken);
     }
 
@@ -153,6 +159,7 @@ public class ConversationPersistenceService
     /// Get turns that occurred within a time window, for reflection generation.
     /// </summary>
     public async Task<IReadOnlyList<ConversationRecord>> GetTurnsInWindowAsync(
+        string? userId,
         string sessionId,
         DateTimeOffset since,
         DateTimeOffset until,
@@ -162,6 +169,7 @@ public class ConversationPersistenceService
 
         return await db.ConversationRecords
             .Where(r => r.SessionId == sessionId
+                        && (userId != null ? r.UserId == userId : r.UserId == null)
                         && r.Timestamp >= since
                         && r.Timestamp <= until)
             .OrderBy(r => r.Timestamp)

@@ -15,7 +15,7 @@ public class DiscoveryPlugin
     public DiscoveryPlugin(UnderstandingQueryService query) => _query = query;
 
     [KernelFunction("search_graph")]
-    [Description("Search the understanding graph for nodes matching a query. Returns matching beliefs, schemas, and their relationships.")]
+    [Description("Return aggregate understanding-graph counts (nodes, edges, and schemas) alongside the supplied query. This does not search for matching nodes or source code.")]
     public async Task<string> SearchGraphAsync(
         [Description("The search query — a concept, belief, or topic to find in the graph.")]
         string query)

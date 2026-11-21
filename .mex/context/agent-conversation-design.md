@@ -18,7 +18,7 @@ edges:
     condition: when implementing agent or conversation code
   - target: context/decisions.md
     condition: when making architectural choices about the agent
-last_updated: 2026-11-16
+last_updated: 2026-11-21
 ---
 
 # Agent Conversation Design
@@ -30,6 +30,10 @@ last_updated: 2026-11-16
 The application becomes an **agent that drives the conversation**. The agent is the persistent, evolving presence — it remembers, learns, and works with human interlocutors to build common understanding between them. The agent mediates, facilitates, and synthesizes. It is not a tool the user operates; it is a collaborator the user converses with.
 
 **Soothing.** The interface is calm, focused, and minimal. Not a firehose of data. Not a dashboard of metrics. A conversation that surfaces what matters when it matters.
+
+## Capability and Memory Boundaries
+
+The agent is an AI model hosted by the application, not a self-aware process with direct database or codebase access. It can use only context supplied by the application and enabled tools. For authenticated users, each response receives at most 20 of that owner's most recent persisted turns across sessions; anonymous context is limited to the active server-managed session. The history API applies the same 20-turn owner-wide bound for authenticated users and ignores caller-supplied session IDs when selecting history. Persisted shared reflections injected into a response are capped at three and scoped to both the authenticated owner (NameIdentifier claim) and the active server-managed session; ownerless data is still session-scoped. These are bounded context, not complete memory. `search_graph` currently returns aggregate graph counts only, not matching graph nodes or source code. Keep prompt claims and tool descriptions aligned with these actual capabilities.
 
 ## Core Principles
 

@@ -52,8 +52,8 @@ public class JournalEntry
     public long Id { get; set; }
 
     /// <summary>
-    /// The user this entry is associated with, if any.
-    /// Null for global/impersonal reflections.
+    /// The owner associated with this entry, if any. Null entries remain scoped
+    /// to their session and are not globally visible.
     /// </summary>
     public string? UserId { get; set; }
 

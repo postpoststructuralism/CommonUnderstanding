@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 using CommonUnderstanding.Services;
@@ -45,12 +46,14 @@ public class ConversationApiController : ControllerBase
             return BadRequest(new { error = "Message is required." });
         }
 
-        // Resolve session and user identity
-        var sessionId = request.SessionId ?? HttpContext.Session.Id;
-        var userId = User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
+        var sessionId = HttpContext.Session.Id;
+        var userId = GetCurrentUserId();
 
-        // Load history from DB (with in-memory fallback for compatibility)
-        var dbHistory = await _persistence.GetSessionHistoryAsync(sessionId);
+        var dbHistory = userId is not null
+            ? await _persistence.GetUserHistoryAsync(
+                userId, maxTurns: 20, cancellationToken: HttpContext.RequestAborted)
+            : await _persistence.GetRecentHistoryAsync(
+                userId, sessionId, count: 20, cancellationToken: HttpContext.RequestAborted);
         var history = dbHistory
             .Select(r => new ConversationTurn
             {
@@ -68,13 +71,17 @@ public class ConversationApiController : ControllerBase
     }
 
     /// <summary>
-    /// Get conversation history for the current session.
+    /// Get conversation history for the authenticated user or current anonymous session.
     /// </summary>
     [HttpGet("history")]
     public async Task<IActionResult> GetHistory([FromQuery] string? sessionId)
     {
-        var sid = sessionId ?? HttpContext.Session.Id;
-        var records = await _persistence.GetSessionHistoryAsync(sid);
+        var userId = GetCurrentUserId();
+        var records = userId is not null
+            ? await _persistence.GetUserHistoryAsync(
+                userId, maxTurns: 20, cancellationToken: HttpContext.RequestAborted)
+            : await _persistence.GetSessionHistoryAsync(
+                userId, HttpContext.Session.Id, cancellationToken: HttpContext.RequestAborted);
         return Ok(records);
     }
 
@@ -84,8 +91,8 @@ public class ConversationApiController : ControllerBase
     [HttpGet("journal")]
     public async Task<IActionResult> GetJournal([FromQuery] string? sessionId)
     {
-        var sid = sessionId ?? HttpContext.Session.Id;
-        var entries = await _journal.GetSharedEntriesAsync(sid);
+        var entries = await _journal.GetSharedEntriesAsync(
+            GetCurrentUserId(), HttpContext.Session.Id, cancellationToken: HttpContext.RequestAborted);
         return Ok(entries);
     }
 
@@ -95,12 +102,15 @@ public class ConversationApiController : ControllerBase
     [HttpGet("journal/{id:long}")]
     public async Task<IActionResult> GetJournalEntry(long id)
     {
-        var entry = await _journal.GetEntryAsync(id);
+        var entry = await _journal.GetEntryAsync(
+            id, GetCurrentUserId(), HttpContext.Session.Id, HttpContext.RequestAborted);
         if (entry == null)
             return NotFound(new { error = "Journal entry not found." });
 
         return Ok(entry);
     }
+
+    private string? GetCurrentUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
 public class ConversationMessageRequest

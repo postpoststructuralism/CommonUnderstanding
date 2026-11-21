@@ -69,19 +69,16 @@ public class JournalReflectionService
     /// Get all shared journal entries, ordered by most recent first.
     /// </summary>
     public async Task<IReadOnlyList<JournalEntry>> GetSharedEntriesAsync(
-        string? userId = null,
+        string? userId,
+        string sessionId,
         int? maxEntries = null,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         var query = db.JournalEntries
-            .Where(e => e.IsShared);
-
-        if (userId != null)
-        {
-            query = query.Where(e => e.UserId == userId || e.UserId == null);
-        }
+            .Where(e => e.IsShared && e.SessionId == sessionId &&
+                (userId != null ? e.UserId == userId : e.UserId == null));
 
         query = query.OrderByDescending(e => e.CreatedAt);
 
@@ -97,19 +94,17 @@ public class JournalReflectionService
     /// Get all journal entries (including private ones) for a user.
     /// </summary>
     public async Task<IReadOnlyList<JournalEntry>> GetAllEntriesAsync(
-        string? userId = null,
+        string? userId,
+        string sessionId,
         JournalEntryKind? kind = null,
         int? maxEntries = null,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
-        IQueryable<JournalEntry> query = db.JournalEntries;
-
-        if (userId != null)
-        {
-            query = query.Where(e => e.UserId == userId || e.UserId == null);
-        }
+        IQueryable<JournalEntry> query = db.JournalEntries
+            .Where(e => e.SessionId == sessionId &&
+                (userId != null ? e.UserId == userId : e.UserId == null));
 
         if (kind.HasValue)
         {
@@ -131,10 +126,15 @@ public class JournalReflectionService
     /// </summary>
     public async Task<JournalEntry?> GetEntryAsync(
         long id,
+        string? userId,
+        string sessionId,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db.JournalEntries.FindAsync([id], cancellationToken);
+        return await db.JournalEntries.FirstOrDefaultAsync(
+            e => e.Id == id && e.SessionId == sessionId &&
+                (userId != null ? e.UserId == userId : e.UserId == null),
+            cancellationToken);
     }
 
     /// <summary>
@@ -142,6 +142,8 @@ public class JournalReflectionService
     /// </summary>
     public async Task<IReadOnlyList<ConversationRecord>> GetSourceTurnsAsync(
         JournalEntry entry,
+        string? userId,
+        string sessionId,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(entry.SourceTurnIdsJson))
@@ -153,52 +155,48 @@ public class JournalReflectionService
 
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
+        if (entry.SessionId != sessionId || entry.UserId != userId)
+            return Array.Empty<ConversationRecord>();
+
         return await db.ConversationRecords
-            .Where(r => turnIds.Contains(r.Id))
+            .Where(r => turnIds.Contains(r.Id) && r.SessionId == sessionId &&
+                (userId != null ? r.UserId == userId : r.UserId == null))
             .OrderBy(r => r.Timestamp)
             .ToListAsync(cancellationToken);
     }
 
     /// <summary>
-    /// Count journal entries by kind for a user.
+    /// Count journal entries by kind for an owner in the current session.
     /// </summary>
     public async Task<Dictionary<JournalEntryKind, int>> GetKindCountsAsync(
-        string? userId = null,
+        string? userId,
+        string sessionId,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
-        IQueryable<JournalEntry> query = db.JournalEntries;
-
-        if (userId != null)
-        {
-            query = query.Where(e => e.UserId == userId || e.UserId == null);
-        }
-
-        return await query
+        return await db.JournalEntries
+            .Where(e => e.SessionId == sessionId &&
+                (userId != null ? e.UserId == userId : e.UserId == null))
             .GroupBy(e => e.Kind)
             .Select(g => new { Kind = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Kind, g => g.Count, cancellationToken);
     }
 
     /// <summary>
-    /// Get the most recent journal entry of a specific kind.
+    /// Get the most recent journal entry of a specific kind for an owner in the current session.
     /// </summary>
     public async Task<JournalEntry?> GetMostRecentOfKindAsync(
         JournalEntryKind kind,
-        string? userId = null,
+        string? userId,
+        string sessionId,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
-        IQueryable<JournalEntry> query = db.JournalEntries.Where(e => e.Kind == kind);
-
-        if (userId != null)
-        {
-            query = query.Where(e => e.UserId == userId || e.UserId == null);
-        }
-
-        return await query
+        return await db.JournalEntries
+            .Where(e => e.Kind == kind && e.SessionId == sessionId &&
+                (userId != null ? e.UserId == userId : e.UserId == null))
             .OrderByDescending(e => e.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
     }

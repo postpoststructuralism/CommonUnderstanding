@@ -4,25 +4,23 @@
 }
 
 <div class="cu-conversation">
-    <!-- Agent greeting card -->
-    <div class="cu-agent-card">
-        <div class="cu-agent-avatar">
-            <i class="bi bi-robot"></i>
-        </div>
-        <div class="cu-agent-message">
-            <p class="cu-agent-greeting">
-                Hello. I'm here to help you explore what you believe, why you believe it,
-                and how your understanding relates to others'.
-            </p>
-            <p class="cu-agent-prompt">
-                What would you like to think about together?
-            </p>
-        </div>
-    </div>
-
-    <!-- Conversation thread (populated by JS) -->
+    <!-- Conversation thread (populated by JS; greeting card shown when empty) -->
     <div id="conversationThread" class="cu-conversation-thread" aria-live="polite">
-        <!-- Messages appear here -->
+        <!-- Agent greeting card — shown when no history exists -->
+        <div class="cu-agent-card">
+            <div class="cu-agent-avatar">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div class="cu-agent-message">
+                <p class="cu-agent-greeting">
+                    Hello. I'm here to help you explore what you believe, why you believe it,
+                    and how your understanding relates to others'.
+                </p>
+                <p class="cu-agent-prompt">
+                    What would you like to think about together?
+                </p>
+            </div>
+        </div>
     </div>
 
     <!-- Input area -->
