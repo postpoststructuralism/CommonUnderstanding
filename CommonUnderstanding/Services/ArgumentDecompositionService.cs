@@ -1,5 +1,6 @@
 using Microsoft.SemanticKernel;
 using CommonUnderstanding.Models;
+using CommonUnderstanding.Services.Provenance;
 using System.Text.RegularExpressions;
 
 namespace CommonUnderstanding.Services;
@@ -10,18 +11,23 @@ namespace CommonUnderstanding.Services;
 /// </summary>
 public class ArgumentDecompositionService
 {
+    public const string PromptVersion = "argument-decomposition-v1";
+
     private static readonly TimeSpan ClaimTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan ParallelPromptTimeout = TimeSpan.FromSeconds(90);
 
     private readonly SemanticKernelService _kernelService;
     private readonly ILogger<ArgumentDecompositionService> _logger;
+    private readonly WikipediaFirstPassService _wikipedia;
 
     public ArgumentDecompositionService(
         SemanticKernelService kernelService,
-        ILogger<ArgumentDecompositionService> logger)
+        ILogger<ArgumentDecompositionService> logger,
+        WikipediaFirstPassService wikipedia)
     {
         _kernelService = kernelService;
         _logger = logger;
+        _wikipedia = wikipedia;
     }
 
     /// <summary>
@@ -36,6 +42,9 @@ public class ArgumentDecompositionService
     {
         // ── Pre-processing: normalise text before any AI call ─────────────────
         argumentText = PreprocessText(argumentText);
+        var analysisRunId = Guid.NewGuid();
+        var analysisStopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var configuredPrimaryModelId = _kernelService.ResolveAzurePrimaryModel();
 
         if (onDebug != null)
         {
@@ -46,7 +55,13 @@ public class ArgumentDecompositionService
             });
         }
 
-        _logger.LogInformation("Beginning argument decomposition ({Length} chars)", argumentText.Length);
+        _logger.LogInformation(
+            "AnalysisRun {AnalysisRunId} started: {AnalysisKind} uses prompt {PromptVersion} and configured primary model {ConfiguredPrimaryModelId}; input length {InputLength} characters.",
+            analysisRunId,
+            "ArgumentDecomposition",
+            PromptVersion,
+            configuredPrimaryModelId,
+            argumentText.Length);
 
         var kernel = _kernelService.GetKernel();
 
@@ -81,19 +96,32 @@ public class ArgumentDecompositionService
         // ── Step 2: Parallel structural decomposition ─────────────────────────
         // Two focused prompts run concurrently on different providers (round-robin).
         if (onProgress != null) await onProgress("Decomposing argument structure & assessing premises…", 2, 2);
-        var (premisesRaw, structureRaw) = await ParallelDecompositionAsync(
+        var wikipediaTask = _wikipedia.CheckAsync(kernel, argumentText, cancellationToken);
+        var decompositionTask = ParallelDecompositionAsync(
             kernel,
             argumentText,
             claimText,
             onDebug,
             cancellationToken);
+        await Task.WhenAll(decompositionTask, wikipediaTask);
+        var (premisesRaw, structureRaw) = await decompositionTask;
 
         // ── Parse ────────────────────────────────────────────────────────────
         var result = ParseFullDecomposition(claimText, premisesRaw + "\n" + structureRaw);
+        result.WikipediaFirstPass = (await wikipediaTask).Result;
 
+        analysisStopwatch.Stop();
         _logger.LogInformation(
-            "Decomposition complete: {Premises} premises, {Syllogisms} syllogisms, {Assumptions} assumptions, {Assessments} assessments",
-            result.Premises.Count, result.Syllogisms.Count, result.Assumptions.Count, result.ProvisionalAssessments.Count);
+            "AnalysisRun {AnalysisRunId} completed: {AnalysisKind} prompt {PromptVersion}, configured primary model {ConfiguredPrimaryModelId}, elapsed {ElapsedMilliseconds} ms, {Premises} premises, {Syllogisms} syllogisms, {Assumptions} assumptions, {Assessments} assessments.",
+            analysisRunId,
+            "ArgumentDecomposition",
+            PromptVersion,
+            configuredPrimaryModelId,
+            analysisStopwatch.ElapsedMilliseconds,
+            result.Premises.Count,
+            result.Syllogisms.Count,
+            result.Assumptions.Count,
+            result.ProvisionalAssessments.Count);
 
         return result;
     }

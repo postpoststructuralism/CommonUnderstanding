@@ -1,0 +1,77 @@
+@model CommonUnderstanding.Services.News.WorldEventsEdition
+@inject IConfiguration Configuration
+@using System.Globalization
+@{
+    ViewData["Title"] = "World Events";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/world-events.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/world-events.js" asp-append-version="true" defer></script>
+}
+
+<div class="world-events" data-world-events-edition>
+    <header class="we-masthead">
+        <p class="we-kicker">The Understanding Feed</p>
+        <h1>World Events</h1>
+        <p class="we-intro">Read the original reporting, then explore the claims and open questions where reviewed analysis is available.</p>
+        <div class="we-meta">
+            @if (Model is not null)
+            {
+                <span>Edition updated <time datetime="@Model.GeneratedAt.ToString("O", CultureInfo.InvariantCulture)">@Model.GeneratedAt.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time></span>
+            }
+            <a asp-action="Mine">My private perspectives</a>
+            <a asp-controller="UnderstandingGraph" asp-action="Index">Explore the collective graph</a>
+            @if (CommonUnderstanding.Controllers.WorldEventsController.CanMonitor(Configuration, User))
+            {
+                <a asp-action="Monitor">Monitor collection and review</a>
+            }
+        </div>
+    </header>
+    @if (Model is null)
+    {
+        <p role="status">The news edition is temporarily unavailable.</p>
+    }
+    else if (Model.Events.Count == 0)
+    {
+        <p class="we-empty">No approved stories are available yet.</p>
+    }
+    else
+    {
+        <div class="we-toolbar" data-edition-search hidden>
+            <div class="we-search" role="search" aria-label="World Events edition">
+                <label for="we-search">Search this edition</label>
+                <input id="we-search" data-search-input type="search" placeholder="Story or publisher" autocomplete="off" />
+            </div>
+            <p data-search-status role="status"></p>
+        </div>
+        <p class="we-empty" data-search-empty hidden>No matching stories. Try a different search.</p>
+        <ul class="we-edition">
+            @foreach (var story in Model.Events)
+            {
+                var reviewed = story.Mode == "reviewed" || (story.Mode is null &&
+                    (!string.IsNullOrWhiteSpace(story.ReviewedSummary) || !string.IsNullOrWhiteSpace(story.ReviewedAiSummary) ||
+                    !string.IsNullOrWhiteSpace(story.ReviewedQuestion) || story.Propositions is { Count: > 0 }));
+                var headlines = string.Join(" ", story.Sources.Select(source => source.Headline));
+                <li class="we-card" data-edition-card data-headlines="@headlines">
+                    <div class="we-meta">
+                        <span class="we-badge @(reviewed ? "we-badge-reviewed" : "")">@(reviewed ? "Reviewed analysis" : "Linked coverage")</span>
+                        @if (story.PublishedAt is DateTimeOffset publishedAt)
+                        {
+                            <span>Published <time datetime="@publishedAt.ToString("O", CultureInfo.InvariantCulture)">@publishedAt.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</time></span>
+                        }
+                    </div>
+                    <h2><a asp-action="Story" asp-route-id="@story.StoryId" dir="auto">@story.Title</a></h2>
+                    <p class="we-byline" dir="auto">@string.Join(" · ", story.Sources.Select(source => source.Outlet).Distinct())</p>
+                    @if (reviewed && !string.IsNullOrWhiteSpace(story.ReviewedSummary))
+                    {
+                        <p class="we-deck" dir="auto">@story.ReviewedSummary</p>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

@@ -639,6 +639,7 @@ public class ArgumentController : Controller
             ArgumentId = id,
             ClaimText = claim?.Text ?? argument.Title,
             ClaimType = claim?.ClaimType ?? "empirical",
+            WikipediaFirstPass = WikipediaFirstPassResult.FromStorage(claim?.WikipediaFirstPassJson),
             Premises = claim?.Premises.OrderBy(p => p.SortOrder)
                 .Select(p => new ReviewPremise { Id = p.Id, Text = p.Text })
                 .ToList() ?? new()
@@ -673,6 +674,7 @@ public class ArgumentController : Controller
 
         if (model.Action == "edit" || model.Action == "publish")
         {
+            var analysisTextChanged = claim.Text != model.ClaimText.Trim();
             claim.Text = model.ClaimText.Trim();
             argument.Title = model.ClaimText.Length > 300
                 ? model.ClaimText[..297] + "…"
@@ -685,10 +687,14 @@ public class ArgumentController : Controller
                     var existing = claim.Premises.FirstOrDefault(p => p.Id == editedPremise.Id);
                     if (existing != null && !string.IsNullOrWhiteSpace(editedPremise.Text))
                     {
+                        analysisTextChanged |= existing.Text != editedPremise.Text.Trim();
                         existing.Text = editedPremise.Text.Trim();
                     }
                 }
             }
+
+            if (analysisTextChanged)
+                claim.WikipediaFirstPassJson = null;
 
             await _db.SaveChangesAsync();
         }
@@ -1405,7 +1411,8 @@ public class ArgumentController : Controller
         {
             ArgumentId = argument.Id,
             Text = decomposition.ClaimText,
-            ClaimType = decomposition.ClaimType
+            ClaimType = decomposition.ClaimType,
+            WikipediaFirstPassJson = decomposition.WikipediaFirstPass?.ToStorage()
         };
         _db.Claims.Add(claim);
         await _db.SaveChangesAsync(); // Get claim.Id
@@ -1638,6 +1645,8 @@ public class ReviewViewModel
     public string ClaimText { get; set; } = string.Empty;
     public string ClaimType { get; set; } = "empirical";
     public List<ReviewPremise> Premises { get; set; } = new();
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public WikipediaFirstPassResult? WikipediaFirstPass { get; set; }
     public string Action { get; set; } = "publish"; // "publish" or "edit"
 }
 

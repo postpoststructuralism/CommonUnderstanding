@@ -80,6 +80,7 @@ public class ArgumentPlugin
                             claim = result.ClaimText,
                             claimType = result.ClaimType,
                             premises = result.Premises,
+                            wikipediaFirstPass = result.WikipediaFirstPass,
                             assumptions = result.Assumptions,
                 syllogisms = result.Syllogisms?.Select(s => new { s.MajorPremise, s.MinorPremise, s.Conclusion }).ToList(),
                             qualifiers = result.Qualifiers,

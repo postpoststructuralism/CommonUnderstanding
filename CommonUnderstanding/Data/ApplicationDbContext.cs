@@ -1113,6 +1113,9 @@ public class ApplicationDbContext : DbContext
                     e.HasKey(x => x.Id);
                     e.Property(x => x.UserMessage).IsRequired();
                     e.Property(x => x.AgentResponse).IsRequired();
+                    e.Property(x => x.InputTokens);
+                    e.Property(x => x.OutputTokens);
+                    e.Property(x => x.TotalTokens);
                     e.HasIndex(x => x.UserId);
                     e.HasIndex(x => x.SessionId);
                     e.HasIndex(x => x.Timestamp);

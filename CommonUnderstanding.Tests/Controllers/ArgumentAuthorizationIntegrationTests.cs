@@ -45,6 +45,7 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
             .ConfigureWebHost(webHost =>
             {
                 webHost.UseTestServer();
+                webHost.UseWebRoot(Path.GetTempPath());
                 webHost.ConfigureServices(services =>
                 {
                     services.AddDbContext<ApplicationDbContext>(options =>
@@ -90,6 +91,7 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
                     services.AddScoped<EmergentConclusionsController>(_ => new EmergentConclusionsController(
                         null!, null!, NullLogger<EmergentConclusionsController>.Instance));
                     services.AddScoped<ReportFixtureController>();
+                    services.AddScoped<HomeController>();
                     services.AddSingleton<CommonUnderstanding.Services.IEmergentFindingActionService,
                         CommonUnderstanding.Services.EmergentFindingActionService>();
                 });
@@ -549,6 +551,12 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
         }
         using var completedResponse = await completion;
         Assert.Equal(HttpStatusCode.OK, completedResponse.StatusCode);
+        using var initialReview = new HttpRequestMessage(HttpMethod.Get, "/Argument/Review/144");
+        initialReview.Headers.Add("X-Test-User", "owner");
+        using var initialReviewResponse = await _client.SendAsync(initialReview);
+        var initialReviewHtml = await initialReviewResponse.Content.ReadAsStringAsync();
+        Assert.Contains("Wikipedia first pass", initialReviewHtml);
+        Assert.Contains("oldid=42#cite_note-report", initialReviewHtml);
         using var save = new HttpRequestMessage(HttpMethod.Post, "/Argument/Review/144")
         {
             Content = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -565,8 +573,10 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, lateResponse.StatusCode);
         await using var scope = _host.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        Assert.Equal("Saved correction after completion", (await db.Arguments.Include(argument => argument.Claims)
-            .SingleAsync(argument => argument.Id == 144)).Claims.Single().Text);
+        var updatedClaim = (await db.Arguments.Include(argument => argument.Claims)
+            .SingleAsync(argument => argument.Id == 144)).Claims.Single();
+        Assert.Equal("Saved correction after completion", updatedClaim.Text);
+        Assert.Null(updatedClaim.WikipediaFirstPassJson);
         Assert.Empty(await db.SocialArguments.ToListAsync());
         var entry = Assert.Single(_loggerProvider.Entries,
             item => Equals(item.Properties.GetValueOrDefault("EventName"), "analysis_complete"));
@@ -959,6 +969,18 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LiveMapLandingRendersWithoutGraphQueryService()
+    {
+        using var response = await _client.GetAsync("/Home/Index");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("id=\"initial-graph-snapshot\"", html);
+        Assert.Contains("id=\"graph-network\"", html);
+        Assert.DoesNotContain("id=\"stat-nodes\"", html);
+    }
+
+    [Fact]
     public async Task MapAndComposerContainUnsupportedAssessmentsWithRestorationWhenDisabled()
     {
         foreach (var surface in new[] { "map", "node", "composer" })
@@ -1039,12 +1061,17 @@ public sealed class ArgumentAuthorizationIntegrationTests : IAsyncLifetime
     }
 
     private sealed class FixtureDecomposition() : CommonUnderstanding.Services.ArgumentDecompositionService(
-        null!, NullLogger<CommonUnderstanding.Services.ArgumentDecompositionService>.Instance)
+        null!, NullLogger<CommonUnderstanding.Services.ArgumentDecompositionService>.Instance, null!)
     {
         public override Task<DecompositionResult> DecomposeAsync(string argumentText,
             Func<string, int, int, Task>? onProgress = null, Func<string, object?, Task>? onDebug = null,
             CancellationToken cancellationToken = default)
-            => Task.FromResult(new DecompositionResult { ClaimText = "Synthetic claim", ClaimType = "empirical" });
+            => Task.FromResult(new DecompositionResult
+            {
+                ClaimText = "Synthetic claim", ClaimType = "empirical",
+                WikipediaFirstPass = new("completed",
+                    [new("Synthetic claim", "citation-leads", new("Example", 42, ["cite_note-report"]))])
+            });
     }
 
     private sealed class FixtureValidation() : CommonUnderstanding.Services.LogicalValidationService(

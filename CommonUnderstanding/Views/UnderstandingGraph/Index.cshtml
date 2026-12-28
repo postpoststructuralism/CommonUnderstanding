@@ -4,6 +4,8 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     var containmentEnabled = Configuration.GetValue("AnalyticalContainment:Enabled", true);
+    var relatedArgumentsEnabled = Configuration.GetValue<bool?>("PublicArgumentSearch:Enabled") != false
+        && !string.IsNullOrWhiteSpace(Configuration["PublicArgumentSearch:Endpoint"] ?? Configuration["AzureAISearch:Endpoint"]);
     ViewData["Title"] = "The Live Map";
     var stats = ViewBag.Statistics as QuickStats;
     var isHomePage = ViewBag.IsHomePage as bool? ?? false;
@@ -918,7 +920,7 @@
                     escHtml(argument.heading) +
                 '</a>'
             ).join('');
-        fullLink.style.display = 'none';
+        setRelatedArgumentsLink(fullLink, node.id);
         panel.style.display = 'flex';
     }
 
@@ -938,8 +940,14 @@
             '<p style="font-size:14px;color:var(--cu-primary-blue);margin-bottom:16px;">' + escHtml(label) + '</p>' +
             '<div class="meta-row"><span class="meta-label">Status</span><span class="meta-value">' + escHtml(status) + '</span></div>' +
             '<div class="meta-row"><span class="meta-label">Confidence</span><span class="meta-value">' + confidence.toFixed(3) + '</span></div>';
-        fullLink.style.display = 'none';
+        setRelatedArgumentsLink(fullLink, node.id);
         panel.style.display = 'flex';
+    }
+
+    function setRelatedArgumentsLink(link, nodeId) {
+        const enabled = @(relatedArgumentsEnabled.ToString().ToLowerInvariant());
+        link.href = '/UnderstandingGraph/Node/' + encodeURIComponent(nodeId) + '#related-public-arguments-heading';
+        link.style.display = enabled ? '' : 'none';
     }
 
     // ── Schedule a debounced viewport fetch ──

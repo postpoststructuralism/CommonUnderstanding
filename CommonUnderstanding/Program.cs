@@ -1,24 +1,57 @@
+using Azure.Core;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using CommonUnderstanding.Services;
 using CommonUnderstanding.Services.Social;
 using CommonUnderstanding.Services.Social.Plugins;
 using CommonUnderstanding.Services.Social.Workers;
+using CommonUnderstanding.Services.Storage;
+using CommonUnderstanding.Services.CostManagement;
 using CommonUnderstanding.Services.Widget;
 using CommonUnderstanding.Services.Provenance;
 using CommonUnderstanding.Data;
 using CommonUnderstanding.Authentication;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.AI;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.FeatureManagement;
-using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var azureCredential = AzureCredentialFactory.Create(builder.Environment);
+builder.Services.AddSingleton<TokenCredential>(azureCredential);
+
+var appConfigurationEnabled = builder.Configuration.GetValue<bool>("AzureAppConfiguration:Enabled");
+if (appConfigurationEnabled)
+{
+    var endpoint = builder.Configuration["AzureAppConfiguration:Endpoint"];
+    if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var appConfigurationUri)
+        || appConfigurationUri.Scheme != Uri.UriSchemeHttps)
+    {
+        throw new InvalidOperationException("AzureAppConfiguration:Endpoint must be an absolute HTTPS URL when App Configuration is enabled.");
+    }
+
+    builder.Configuration.AddAzureAppConfiguration(options => options
+        .Connect(appConfigurationUri, azureCredential)
+        .Select("FeatureManagement:*")
+        .Select("AnalyticalContainment:Enabled")
+        .ConfigureRefresh(refresh => refresh
+            .Register("AppConfiguration:Sentinel", refreshAll: true)
+            .SetRefreshInterval(TimeSpan.FromMinutes(5)))
+        .UseFeatureFlags(flags => flags.SetRefreshInterval(TimeSpan.FromMinutes(5))));
+    builder.Services.AddAzureAppConfiguration();
+}
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+    builder.Services.AddOpenTelemetry().UseAzureMonitor();
 
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<CommonUnderstanding.Services.News.WorldEventsSnapshot>();
+builder.Services.AddScoped<CommonUnderstanding.Services.News.PersonalEventMap>();
 
 // Feature flags for the agent conversation rewrite.
 // Existing features are gated behind flags so they can be safely disabled
@@ -113,6 +146,31 @@ builder.Services.AddOutputCache(options =>
 
 // Add HttpClient for AI status monitoring
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<WikipediaFirstPassService>(client =>
+{
+    client.BaseAddress = new Uri("https://en.wikipedia.org/");
+    client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "CommonUnderstanding/0.1 (https://github.com/postpoststructuralism/CommonUnderstanding)");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    .RemoveAllLoggers();
+
+if (builder.Configuration.GetValue<bool>("CostManagement:DailyFloorCheck:Enabled"))
+{
+    builder.Services.AddOptions<DailyCostFloorCheckOptions>()
+        .Bind(builder.Configuration.GetSection("CostManagement:DailyFloorCheck"))
+        .Validate(options =>
+            Guid.TryParse(options.SubscriptionId, out _)
+            && !string.IsNullOrWhiteSpace(options.ResourceGroupName)
+            && options.FloorUsd > 0
+            && !string.IsNullOrWhiteSpace(options.BillingCurrency)
+            && options.UsdToBillingCurrency > 0
+            && options.RunHourUtc is >= 0 and <= 23,
+            "CostManagement:DailyFloorCheck has invalid subscription, scope, currency, floor, exchange rate, or UTC run hour.")
+        .ValidateOnStart();
+    builder.Services.AddSingleton<DailyCostFloorMonitor>();
+    builder.Services.AddHostedService<DailyCostFloorWorker>();
+}
 
 // Add SignalR for real-time streaming
 builder.Services.AddSignalR();
@@ -198,20 +256,20 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
-        options.Events.OnValidatePrincipal = async context =>
-        {
-            var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-            var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
-            if (string.IsNullOrWhiteSpace(userId)
-                || !await db.UserAccounts.AnyAsync(account => account.Id == userId, context.HttpContext.RequestAborted))
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            }
-        };
+        // Renew only after the account row is verified, not before principal validation.
+        options.Events.OnCheckSlidingExpiration = AccountCookieValidation.DeferSlidingExpirationAsync;
+        options.Events.OnValidatePrincipal = AccountCookieValidation.ValidateAsync;
         // Return 401 for API routes instead of redirecting to login
         options.Events.OnRedirectToLogin = context =>
         {
+            if (AccountCookieValidation.IsTemporarilyUnavailable(context.HttpContext))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                context.Response.Headers.RetryAfter = "15";
+                context.Response.Headers.CacheControl = "no-store";
+                return context.Response.WriteAsync("Sign-in validation is temporarily unavailable. Please reload this page in a moment.",
+                    context.HttpContext.RequestAborted);
+            }
             if (context.Request.Path.StartsWithSegments("/api"))
             {
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -238,6 +296,12 @@ builder.Services.AddScoped<SchemaDiscoveryService>();
 builder.Services.AddScoped<DialecticalSynthesisService>();
 builder.Services.AddScoped<IReferenceFrameworkImportService, ReferenceFrameworkImportService>();
 builder.Services.AddScoped<IReferenceFrameworkFitService, ReferenceFrameworkFitService>();
+builder.Services.AddSingleton<ICommonUnderstandingBlobStore, CommonUnderstandingBlobStore>();
+builder.Services.AddSingleton<IReferenceFrameworkSearchIndex, AzureReferenceFrameworkSearchIndex>();
+builder.Services.AddSingleton<IPublicArgumentSearch, AzurePublicArgumentSearch>();
+builder.Services.AddHttpClient<IPublicArgumentFeed, AzurePublicArgumentFeed>();
+builder.Services.AddScoped<RelatedPublicArgumentsService>();
+builder.Services.AddHttpClient<ISchwartzClassifierClient, SchwartzClassifierClient>();
 
 // Phase 3b: Graph Algorithms — Tensor decomposition, FCA, TDA, snapshots, query
 builder.Services.AddScoped<TensorConstructionService>();
@@ -357,6 +421,9 @@ app.UseResponseCompression();
 app.UseMiddleware<CommonUnderstanding.Middleware.ApiRobotsTagMiddleware>();
 app.UseStaticFiles();
 
+if (appConfigurationEnabled)
+    app.UseAzureAppConfiguration();
+
 // Static skeleton data — cache aggressively
 // since they are versioned and regenerated nightly.
 app.UseStaticFiles(new StaticFileOptions
@@ -397,6 +464,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();  // Enable attribute-routed API controllers
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }))
+    .AllowAnonymous();
 
 app.MapControllerRoute(
     name: "conversation",

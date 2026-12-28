@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using System.Text.Json;
 using CommonUnderstanding.Models;
 using CommonUnderstanding.Services;
+using CommonUnderstanding.Services.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +19,9 @@ public sealed record ProjectReviewRequest(ReviewDisposition Disposition, string 
     string ObjectionTreatment, string ExpectedHash);
 
 [Authorize]
-public sealed class ProjectsController(ProjectReviewService service) : Controller
+public sealed class ProjectsController(
+    ProjectReviewService service,
+    ICommonUnderstandingBlobStore? blobStore = null) : Controller
 {
     private string Actor => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
@@ -105,7 +109,17 @@ public sealed class ProjectsController(ProjectReviewService service) : Controlle
     });
 
     [HttpGet("/api/projects/{id:guid}/export")]
-    public Task<IActionResult> Export(Guid id, CancellationToken ct) => ExecuteAsync(async () => Ok(await service.ExportAsync(id, Actor, ct)));
+    public Task<IActionResult> Export(Guid id, CancellationToken ct) => ExecuteAsync(async () =>
+    {
+        var export = await service.ExportAsync(id, Actor, ct);
+        if (blobStore?.IsEnabled == true)
+        {
+            var json = JsonSerializer.SerializeToUtf8Bytes(export, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            await blobStore.ArchiveProjectExportAsync(id, json, ct);
+        }
+
+        return Ok(export);
+    });
 
     [HttpPost("/api/projects/{id:guid}/delete"), ValidateAntiForgeryToken]
     public Task<IActionResult> Delete(Guid id, CancellationToken ct) => ExecuteAsync(async () =>

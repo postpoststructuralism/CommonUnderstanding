@@ -256,7 +256,8 @@ public class SocialArgumentAnalysisService
         {
             ArgumentId = argument.Id,
             Text = decomposition.ClaimText,
-            ClaimType = decomposition.ClaimType
+            ClaimType = decomposition.ClaimType,
+            WikipediaFirstPassJson = decomposition.WikipediaFirstPass?.ToStorage()
         };
         db.Claims.Add(claim);
         await db.SaveChangesAsync(ct); // Get claim.Id

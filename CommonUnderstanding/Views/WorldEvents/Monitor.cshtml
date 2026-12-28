@@ -1,0 +1,108 @@
+@model CommonUnderstanding.Services.News.WorldEventsEdition
+@{
+    ViewData["Title"] = "World Events Monitor";
+}
+<div class="container py-4">
+    <p><a asp-action="Index">Back to World Events</a></p>
+    <h1>World Events Monitor</h1>
+    @if (Model?.Progress is not { } progress)
+    {
+        <p role="status">Pipeline status is unavailable. Check the hosted collector and try again.</p>
+    }
+    else
+    {
+        <p>Last successful edition export: <time datetime="@Model.GeneratedAt.ToString("O")">@Model.GeneratedAt.UtcDateTime.ToString("u")</time>.</p>
+        <dl class="row">
+            <dt class="col-sm-7">Feeds with a successful check</dt><dd class="col-sm-5">@progress.CollectingSources / @progress.SourceTarget target (@progress.ApprovedSources approved)</dd>
+            <dt class="col-sm-7">Reports from approved feeds</dt><dd class="col-sm-5">@progress.Reports</dd>
+            <dt class="col-sm-7">Reports not in the current edition</dt><dd class="col-sm-5">@progress.NotInEdition</dd>
+            <dt class="col-sm-7">Not cleared for AI</dt><dd class="col-sm-5">@progress.NotClearedForAi</dd>
+            <dt class="col-sm-7">Cleared, waiting for AI</dt><dd class="col-sm-5">@progress.WaitingForAi</dd>
+            <dt class="col-sm-7">Reports with an AI draft</dt><dd class="col-sm-5">@progress.Drafts</dd>
+            <dt class="col-sm-7">Other AI attempts (failed, reserved, or halted)</dt><dd class="col-sm-5">@progress.OtherAiAttempts</dd>
+            <dt class="col-sm-7">Story cards in the edition</dt><dd class="col-sm-5">@Model.Events.Count</dd>
+        </dl>
+        <p>The worker checks every 15 minutes. Eligible source links appear automatically. Publishing an analysis requires editorial approval for the current revision.</p>
+        <p>@Model.Events.Count(card => card.Mode == "source") source links · @Model.Events.Count(card => card.Mode == "reviewed") reviewed cards</p>
+        @if (progress.ReservedUsd is decimal reserved)
+        {
+            <p>Estimated AI charges and reservations this UTC month: USD @reserved.ToString("F6") of $25. This is the worker ledger, not the Azure invoice.</p>
+        }
+        @if (progress.Syntheses is int grouped)
+        {
+            <p>@grouped current multi-report syntheses · @progress.SuggestedPairs suggested pairs awaiting comparison</p>
+        }
+        @if (progress.DaysObserved is int days && days < 14)
+        {
+            <p role="status">Partial coverage: checks recorded on @days of the last 14 UTC dates. Changes in the roster or polling gaps can affect comparisons.</p>
+        }
+        @if (progress.Digest is { } digest)
+        {
+            <section aria-labelledby="digest-heading" class="mb-4">
+                <h3 id="digest-heading">Internal digest and coverage</h3>
+                <p>@digest.HeadlineOnly headline-only and @digest.Excerpt excerpt-based digests. @digest.Undated have no publication date and are excluded from the time comparison.</p>
+                <p>Counts show distinct outlets in the currently cleared digest, not independent corroboration or public opinion.</p>
+                @if (digest.Topics is { Count: > 0 })
+                {
+                    <ul>
+                        @foreach (var topic in digest.Topics)
+                        {
+                            <li>@topic.Topic: @topic.RecentOutlets outlets in the last seven days; @topic.PriorOutlets the preceding seven days.</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>No dated coverage signals yet.</p>
+                }
+            </section>
+        }
+        @if (progress.Discovery is { } coverage)
+        {
+            <h2>Global discovery</h2>
+            <p><strong>@coverage.Count reporting domains · @coverage.Sum(item => item.References) references</strong> in the last seven days of <a href="https://blog.gdeltproject.org/data-tools/" rel="noreferrer">GDELT</a> samples.</p>
+            <p>These are indexed links, not direct feeds, full articles, independent confirmations or AI digests. Region describes the publisher, not the event. Sampling every three hours leaves gaps.</p>
+            @if (progress.Attention is { Count: > 0 } topics)
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <caption>Domains mentioning selected GDELT tags. Samples can overlap, and a missing sample is not evidence that interest declined.</caption>
+                        <thead><tr><th scope="col">Topic</th><th scope="col">Last 24 hours</th><th scope="col">Previous 24 hours</th></tr></thead>
+                        <tbody>
+                            @foreach (var topic in topics)
+                            {
+                                <tr><th scope="row">@topic.Topic</th><td>@topic.Recent</td><td>@(topics[0].Prior > 0 ? topic.Prior.ToString() : "No sample")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @foreach (var region in coverage.GroupBy(item => item.Region).OrderBy(group => group.Key))
+            {
+                <details class="mb-2">
+                    <summary>@region.Key — @region.Count() domains</summary>
+                    <ul>
+                        @foreach (var item in region)
+                        {
+                            <li>@item.Domain: @item.References references · last indexed @item.LastSeen.UtcDateTime.ToString("u")</li>
+                        }
+                    </ul>
+                </details>
+            }
+        }
+        <h2>Source health</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th scope="col">Outlet</th><th scope="col">Reports</th><th scope="col">Consecutive failures</th><th scope="col">Last success (UTC)</th><th scope="col">Next due (UTC)</th></tr></thead>
+                <tbody>
+                    @foreach (var source in progress.Sources)
+                    {
+                        <tr><th scope="row">@source.Outlet</th><td>@source.Reports</td><td>@source.Failures</td>
+                            <td>@(source.LastSuccess?.UtcDateTime.ToString("u") ?? "None yet")</td>
+                            <td>@(source.NextCheck?.UtcDateTime.ToString("u") ?? "Not scheduled yet")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,30 +1,15 @@
 using System.Diagnostics;
+using CommonUnderstanding.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using CommonUnderstanding.Models;
-using CommonUnderstanding.Services;
 
 namespace CommonUnderstanding.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-    private readonly UnderstandingQueryService _queryService;
-
-    public HomeController(
-        ILogger<HomeController> logger,
-        UnderstandingQueryService queryService)
+    [RenderAsGuestWhileSqlResumes]
+    public IActionResult Index()
     {
-        _logger = logger;
-        _queryService = queryService;
-    }
-
-    public async Task<IActionResult> Index()
-    {
-        // Load lightweight stats for the map homepage.
-        // The full map data, schemas, syntheses, etc. load via AJAX from
-        // /api/understanding-graph/* endpoints — same as UnderstandingGraph/Index.
-        var stats = await _queryService.GetQuickStatsAsync();
-        ViewBag.Statistics = stats;
         ViewBag.IsHomePage = true;  // Hide sidebar when served as homepage
         return View("~/Views/UnderstandingGraph/Index.cshtml");
     }

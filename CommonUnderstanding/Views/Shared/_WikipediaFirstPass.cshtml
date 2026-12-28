@@ -1,0 +1,29 @@
+@model CommonUnderstanding.Models.WikipediaFirstPassResult
+
+@if (Model is not null)
+{
+    <section class="mb-3" aria-label="Wikipedia first pass">
+        <h3 class="h6">Wikipedia first pass</h3>
+        <p>@Model.Summary</p>
+        @if (Model.Claims.Count > 0)
+        {
+            <ul>
+                @foreach (var lead in Model.Claims)
+                {
+                    <li>
+                        <strong>@lead.Statement</strong> @lead.Summary
+                        @lead.ComparisonSummary
+                        @if (lead.Article is { } article)
+                        {
+                            <a href="@article.Url">@article.Title (Wikipedia revision)</a>
+                            @for (var i = 0; i < article.References.Count; i++)
+                            {
+                                <a href="@article.ReferenceUrl(article.References[i])">Reference @(i + 1)</a>
+                            }
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}

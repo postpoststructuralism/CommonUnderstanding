@@ -113,6 +113,8 @@ public class Claim
     [MaxLength(100)]
     public string? ClaimType { get; set; }  // e.g., "normative", "empirical", "causal"
 
+    public string? WikipediaFirstPassJson { get; set; }
+
     // Navigation
     [ForeignKey(nameof(ArgumentId))]
     public Argument? Argument { get; set; }
@@ -398,6 +400,7 @@ public class DecompositionResult
 
     /// <summary>Provisional truth-value assessments for each premise (parallel list).</summary>
     public List<ProvisionalAssessmentDto> ProvisionalAssessments { get; set; } = new();
+    public WikipediaFirstPassResult? WikipediaFirstPass { get; set; }
 }
 
 public class SyllogismDto

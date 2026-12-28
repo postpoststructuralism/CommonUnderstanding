@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using CommonUnderstanding.Services;
+using CommonUnderstanding.Services.Social;
 using CommonUnderstanding.Models;
 
 namespace CommonUnderstanding.Controllers;
@@ -67,7 +68,7 @@ public class UnderstandingGraphController : Controller
     /// Node detail page — shows a single node with its schema memberships,
     /// connected edges, and dialectical relationships.
     /// </summary>
-    public async Task<IActionResult> Node(int id)
+    public async Task<IActionResult> Node(int id, [FromServices] RelatedPublicArgumentsService relatedArguments, CancellationToken ct)
     {
         var node = await _graphService.GetNodeWithEdgesAsync(id);
         if (node == null) return NotFound();
@@ -76,6 +77,7 @@ public class UnderstandingGraphController : Controller
 
         ViewBag.Node = node;
         ViewBag.Memberships = memberships;
+        ViewBag.RelatedPublicArguments = await relatedArguments.FindAsync(node.CanonicalText, null, ct);
 
         return View();
     }

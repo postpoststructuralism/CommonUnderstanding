@@ -8,6 +8,10 @@
     <section class="analysis-panel">
         <div class="panel-heading"><h2>AI argument analysis</h2><span>Persisted source analysis #@Model.SourceArgument.Id</span></div>
         <div class="claim-block"><span>Central claim</span><strong>@(Model.Claims.FirstOrDefault()?.Text ?? Model.PropositionText)</strong></div>
+        @if (WikipediaFirstPassResult.FromStorage(Model.Claims.FirstOrDefault()?.WikipediaFirstPassJson) is { } wikipedia)
+        {
+            <partial name="_WikipediaFirstPass" model="wikipedia" />
+        }
         @if (Model.Premises.Count > 0)
         {
             <div class="subsection-heading"><h3>Premises</h3><span>@Model.Premises.Count identified</span></div>

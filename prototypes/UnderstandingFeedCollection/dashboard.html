@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Understanding Feed · Collection demo</title>
+    <link rel="stylesheet" href="/pilot.css">
+    <script defer src="/dashboard.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="masthead"><div class="wrap masthead-inner">
+        <span class="brand">Common Understanding</span>
+        <span class="badge">Local demo · Fictional sources</span>
+    </div></header>
+    <main class="wrap" id="main">
+        <div class="intro">
+            <p class="kicker">Understanding Feed</p>
+            <h1>World Events</h1>
+            <p>See what the collector received, what is eligible to display, and what still needs review. This demo uses local fixtures, not live coverage.</p>
+        </div>
+        <p><a href="/editorial">Explore the fictional perspectives and bridge exercises</a></p>
+        <p id="collection-status" role="status">Loading the collection snapshot…</p>
+        <details id="pipeline-details" hidden>
+            <summary>Pipeline status</summary>
+            <dl id="pipeline-metrics"></dl>
+        </details>
+        <div class="layout" id="collection" hidden>
+            <nav class="feed" aria-labelledby="collection-heading">
+                <h2 id="collection-heading">Collected reports</h2>
+                <ol id="event-list"></ol>
+            </nav>
+            <article class="story" id="event" aria-labelledby="event-heading" hidden>
+                <header class="story-header">
+                    <p class="kicker" id="event-place"></p>
+                    <h2 id="event-heading" tabindex="-1"></h2>
+                    <p class="badge" id="event-review"></p>
+                    <p id="event-summary"></p>
+                </header>
+                <section aria-labelledby="report-heading">
+                    <h3 id="report-heading">Attributed coverage</h3>
+                    <ul class="source-grid" id="event-sources"></ul>
+                </section>
+                <section aria-labelledby="inquiry-heading">
+                    <h3 id="inquiry-heading">Open question</h3>
+                    <p class="question" id="event-question"></p>
+                    <ul id="event-branches"></ul>
+                    <p id="event-bridge"></p>
+                </section>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

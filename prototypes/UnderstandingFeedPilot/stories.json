@@ -1,0 +1,261 @@
+[
+  {
+    "id": "bus-lane",
+    "title": "[Fictional] Nambara tests a dedicated bus lane",
+    "place": "Luma Junction, fictional Nambara, West Africa",
+    "question": "Will the proposed bus lane make commuting more dependable for the people who work along this route, including people travelling after the usual peak?",
+    "summary": "Wholly fictional scenario: the city transport office in Luma Junction is considering a dedicated bus lane on Luma Road. A draft timetable and public comments are under review; no trial has begun and no travel-time results are available.",
+    "sources": [
+      {
+        "outlet": "Fictional Nambara Ledger (local newspaper)",
+        "report": "Fictional report: the city transport office proposes a bus-only lane on Luma Road for weekday morning and evening peaks. The report says the draft omits late-night operating hours and invites comments before a trial; it makes no measured travel-time claim."
+      },
+      {
+        "outlet": "Fictional Coastline Public Radio (regional broadcaster)",
+        "report": "Fictional report: the route planner says buses could avoid queues during the stated peak windows, while shopkeepers ask how loading access would work. The report describes a prediction and questions, not a result or a settled city decision."
+      },
+      {
+        "outlet": "Fictional Luma Neighbours Bulletin (community outlet)",
+        "report": "Fictional report: a night-shift workers' group says the first draft does not address the final weekday departure. Sam's explicitly shared perspective is that he supports the lane for peak-hour riders because unreliable travel can put jobs at risk; he has not stated a view about late-shift service."
+      }
+    ],
+    "bridge": "What, if anything, do the reports establish about peak-hour reliability versus late-shift access, and what would you need to know before treating the accounts as aligned or in conflict?",
+    "branches": [
+      "Peak-hour reliability for riders travelling to work during the proposed bus-lane windows.",
+      "Late-shift access, including whether the final weekday departure serves workers finishing after the usual peak."
+    ],
+    "updateTitle": "[Fictional] Revised weekday timetable adds a later final departure",
+    "update": "Fictional follow-up: after the draft review, the city publishes a revised weekday timetable with a later final departure on this route. The revision changes the weekday schedule only. It reports no measured effect on journey reliability and does not determine whether the service fits any individual shift.",
+    "updateScope": "Weekdays only. Weekend service is unchanged and remains unresolved. The later weekday departure is a schedule revision, not evidence about reliability or any individual's work hours."
+  },
+  {
+    "id": "river-marker-ruvana",
+    "title": "[Fictional] Ruvana considers moving a river warning marker",
+    "place": "Lower Seli Ward, fictional Ruvana, South Asia",
+    "question": "Where should the ward place an early-warning marker so that it is useful to both riverside homes and people crossing the market footbridge?",
+    "summary": "Wholly fictional scenario for offline testing. A ward committee is comparing two possible locations for a river-level marker. Reports describe different priorities and do not establish which location is safer or whether the marker alone would improve warning time.",
+    "sources": [
+      {
+        "outlet": "Fictional Seli Evening Post (local paper)",
+        "report": "Fictional report: residents closest to the river prefer a marker visible from the lower footpath, where they can check it on their way home. The committee has not selected a location."
+      },
+      {
+        "outlet": "Fictional Ruvana Community Audio Desk (community broadcaster)",
+        "report": "Fictional report: market vendors say a marker near the footbridge would be easier to see during trading hours, while a volunteer coordinator notes that visibility at night has not been assessed."
+      }
+    ],
+    "bridge": "The accounts prioritize different times and routes. What observation would help compare visibility from the lower footpath and the market crossing in daylight and after dark?",
+    "branches": [
+      "Visibility and access for riverside residents using the lower footpath.",
+      "Visibility for market users crossing the footbridge, including at night."
+    ],
+    "updateTitle": "[Fictional] Committee schedules a two-location visibility walk",
+    "update": "Fictional follow-up: the committee schedules a walk-through at both candidate locations, once during market hours and once after dark, before choosing a site.",
+    "updateScope": "The walk-through compares visibility at the two locations only. It is not a flood forecast, safety certification, or evidence that either marker will provide sufficient warning."
+  },
+  {
+    "id": "orchard-water-orun",
+    "title": "[Fictional] Orun orchard cooperative weighs shared frost-water hours",
+    "place": "Keshin Valley, fictional Orun, Central Asia",
+    "question": "How should the cooperative schedule limited overnight water access during frost alerts while accounting for orchard location and crop stage?",
+    "summary": "Wholly fictional scenario. A valley cooperative is drafting a short-term water schedule for frost-alert nights. Different growers describe distinct needs; the reports do not verify that watering will prevent crop damage or quantify available water.",
+    "sources": [
+      {
+        "outlet": "Fictional Keshin Valley Circular (regional newspaper)",
+        "report": "Fictional report: growers in upper plots ask for an earlier water slot because their local alert typically arrives first. The cooperative says the draft uses one schedule for all plots."
+      },
+      {
+        "outlet": "Fictional Orchard Hands Radio (worker-run station)",
+        "report": "Fictional report: seasonal crews say a single overnight slot may not match the needs of trees at different stages, and ask for the schedule to be reviewed with workers as well as landholders."
+      }
+    ],
+    "bridge": "Could the schedule distinguish alert timing and crop stage, while making clear what information is still missing about water availability and likely effects?",
+    "branches": [
+      "Differences in frost-alert timing between upper and lower plots.",
+      "Crop-stage needs and the experience of workers carrying out overnight watering.",
+      "Water availability and the evidence needed before predicting crop protection."
+    ],
+    "updateTitle": "[Fictional] Cooperative adds a worker-and-grower review",
+    "update": "Fictional follow-up: the cooperative postpones the common schedule and invites growers and seasonal crews to map plot locations, alert timing, and current water limits together.",
+    "updateScope": "The review changes consultation only. It sets no water allocation, does not establish crop effects, and leaves the schedule decision pending."
+  },
+  {
+    "id": "ferry-battery-talua",
+    "title": "[Fictional] Talua island council compares battery-ferry options",
+    "place": "Maroa Channel, fictional Talua, Oceania",
+    "question": "Which ferry option can meet the island route's access needs while keeping service dependable during charging or maintenance?",
+    "summary": "Wholly fictional scenario. An island council is comparing a battery-assisted ferry with continued use of its current vessel and a backup plan. Reports identify different service concerns; there is no completed cost, emissions, or reliability study.",
+    "sources": [
+      {
+        "outlet": "Fictional Maroa Island Gazette (local newspaper)",
+        "report": "Fictional report: the council's concept note proposes a battery-assisted vessel for the short harbor crossing and asks for comment on charging location. No supplier or purchase has been selected."
+      },
+      {
+        "outlet": "Fictional Channel Watch Collective (community outlet)",
+        "report": "Fictional report: fish vendors and clinic visitors ask how crossings would be maintained during charging, bad weather, and repairs. The report says the concept note does not yet describe a backup vessel."
+      }
+    ],
+    "bridge": "What service conditions should be compared first—charging windows, weather disruption, backup capacity, or operating cost—and which of those has evidence so far?",
+    "branches": [
+      "Charging location and schedule for the proposed battery-assisted vessel.",
+      "Continuity of crossings for clinic visits and market deliveries during disruption.",
+      "Comparative operating costs and environmental effects, both currently unmeasured."
+    ],
+    "updateTitle": "[Fictional] Council requests a backup-service plan",
+    "update": "Fictional follow-up: before choosing a vessel, the council asks its transport team to document a backup crossing plan for charging periods and repairs.",
+    "updateScope": "The request adds a planning requirement only. It is not a purchase decision and does not establish reliability, cost, or environmental benefit."
+  },
+  {
+    "id": "clinic-hours-coralia",
+    "title": "[Fictional] Coralia reviews a mobile clinic's weekly stops",
+    "place": "North Cay Parish, fictional Coralia, Caribbean",
+    "question": "How should the mobile clinic's weekly route balance predictable village visits with access for people who cannot travel on weekdays?",
+    "summary": "Wholly fictional scenario. A clinic service is reviewing a proposed mobile-visit rota. Residents identify access barriers that vary by day and location; the reports contain no patient records and make no claim about health outcomes.",
+    "sources": [
+      {
+        "outlet": "Fictional North Cay Dispatch (local newspaper)",
+        "report": "Fictional report: the draft rota sets a regular weekday stop at three villages. The clinic coordinator says recurring visits may make planning easier but has not published attendance data."
+      },
+      {
+        "outlet": "Fictional Harbor Steps Community Network (community outlet)",
+        "report": "Fictional report: residents who work weekday shifts ask whether one monthly Saturday stop could be considered. A volunteer driver cautions that weekend staffing and fuel availability have not been confirmed."
+      }
+    ],
+    "bridge": "Could the service compare a predictable weekday rota with a limited weekend option using travel access, staffing, and missed-visit information without assuming one schedule fits everyone?",
+    "branches": [
+      "Predictability and reach of recurring weekday village stops.",
+      "Weekend access for people unable to travel on weekdays, subject to staffing and transport constraints."
+    ],
+    "updateTitle": "[Fictional] Clinic adds a Saturday feasibility check",
+    "update": "Fictional follow-up: the clinic asks its coordinator to check staffing and transport requirements for one Saturday stop before revising the rota.",
+    "updateScope": "No Saturday visit has been approved or scheduled. The weekday rota remains the only plan in the proposal until feasibility is reviewed."
+  },
+  {
+    "id": "shared-roof-solar-eldmere",
+    "title": "[Fictional] Eldmere residents consider a shared rooftop array",
+    "place": "Quay Ward, fictional Eldmere, Northern Europe",
+    "question": "What allocation and maintenance rules would make a shared rooftop energy project fair to tenants, owners, and households with different usage patterns?",
+    "summary": "Wholly fictional scenario. Residents of a mixed-tenure building are reviewing a preliminary shared-roof proposal. Coverage distinguishes possible bill allocation from installation and performance; no energy savings are verified.",
+    "sources": [
+      {
+        "outlet": "Fictional Eldmere Civic Ledger (local newspaper)",
+        "report": "Fictional report: the building committee is examining a shared rooftop array and a draft credit based on household meter use. The proposal has not been costed or approved."
+      },
+      {
+        "outlet": "Fictional Doorstep Quay (tenant-led outlet)",
+        "report": "Fictional report: renters ask who would control repairs and whether credits would follow a tenant who moves. The committee's draft does not yet explain those cases."
+      }
+    ],
+    "bridge": "Before comparing the proposal's potential benefits, which allocation, repair, and move-out rules need to be explicit for different residents?",
+    "branches": [
+      "How credits would be allocated across different household usage patterns.",
+      "Who pays for maintenance and how a tenant's share is handled when they move.",
+      "Installation feasibility and expected output, which remain unassessed."
+    ],
+    "updateTitle": "[Fictional] Committee pauses approval to draft tenant protections",
+    "update": "Fictional follow-up: the committee asks for written rules covering repairs, credit allocation, and tenant move-outs before it considers an installation vote.",
+    "updateScope": "The committee has delayed consideration only. There is no installation, approved allocation, or confirmed energy saving."
+  },
+  {
+    "id": "market-shade-iyara",
+    "title": "[Fictional] Ilyara market vendors debate a shaded produce area",
+    "place": "San Meral, fictional Ilyara, Latin America",
+    "question": "How could the market add shade for produce without reducing accessible stall space or blocking the evening delivery route?",
+    "summary": "Wholly fictional scenario. A municipal market group is considering a shade canopy. Vendors and delivery workers identify constraints at different times of day; no temperature, spoilage, or sales results are available.",
+    "sources": [
+      {
+        "outlet": "Fictional San Meral Market Notes (community publication)",
+        "report": "Fictional report: produce sellers request a canopy over the west row, where they say sun exposure is difficult during afternoon trading. The group has not measured temperatures or produce loss."
+      },
+      {
+        "outlet": "Fictional Ilyara Public Square Radio (regional broadcaster)",
+        "report": "Fictional report: evening delivery workers ask that canopy supports leave the loading path clear. A market planner says the first sketch does not include an accessibility review."
+      }
+    ],
+    "bridge": "Could a site walk at afternoon trading and evening delivery identify a canopy layout that addresses shade while preserving accessible and loading routes?",
+    "branches": [
+      "Afternoon shade needs and whether temperature or spoilage measurements are warranted.",
+      "Evening delivery access, clear paths, and stall accessibility."
+    ],
+    "updateTitle": "[Fictional] Market schedules an access-focused site walk",
+    "update": "Fictional follow-up: the market group schedules a site walk with vendors and delivery workers before revising its canopy sketch.",
+    "updateScope": "The walk may inform layout only. It does not demonstrate reduced spoilage or commit the market to construction."
+  },
+  {
+    "id": "radio-warning-mizuhan",
+    "title": "[Fictional] Mizuhan tests multilingual storm-warning formats",
+    "place": "Aoba Reach, fictional Mizuhan, East Asia",
+    "question": "Which combination of warning formats can reach residents who use different languages, devices, and levels of connectivity?",
+    "summary": "Wholly fictional scenario. A coastal district is reviewing how it would distribute storm warnings. The reports describe communication preferences and infrastructure questions, not a real storm or measured warning effectiveness.",
+    "sources": [
+      {
+        "outlet": "Fictional Aoba Reach Chronicle (local newspaper)",
+        "report": "Fictional report: the district's draft plan uses phone alerts in the majority language. Officials say an opt-in test is being discussed, but no alert has been sent."
+      },
+      {
+        "outlet": "Fictional Lantern Community Media Circle (independent outlet)",
+        "report": "Fictional report: residents who prefer two locally used languages ask for radio and public noticeboard versions, noting that phone coverage varies along the coast."
+      }
+    ],
+    "bridge": "What small, consent-based test could check whether phone, radio, and noticeboard versions are understandable in the languages and places residents identify?",
+    "branches": [
+      "Language access and plain-language review for each proposed alert version.",
+      "Phone coverage, radio reach, and accessible public notice locations.",
+      "How to test comprehension without sending a false emergency warning."
+    ],
+    "updateTitle": "[Fictional] District drafts a clearly labelled practice message",
+    "update": "Fictional follow-up: the district prepares a non-emergency practice message, clearly marked as a test, for review by volunteer language readers before any channel trial.",
+    "updateScope": "The practice message has not been broadcast or sent to residents. It tests wording only, not coverage, alert receipt, or emergency readiness."
+  },
+  {
+    "id": "cooling-room-northglass",
+    "title": "[Fictional] Northglass neighborhood weighs library cooling hours",
+    "place": "Cedar Reach, fictional Northglass, North America",
+    "question": "How should the library set cooling-room hours so that access is useful while staffing, building capacity, and safe travel are considered?",
+    "summary": "Wholly fictional scenario. A neighborhood library is exploring extended cooling-room hours during hot weather. Reports surface access and staffing constraints; there are no real weather alerts, operating records, or health claims.",
+    "sources": [
+      {
+        "outlet": "Fictional Cedar Reach Gazette (local newspaper)",
+        "report": "Fictional report: the library board is considering opening two hours later on selected hot days. The board has not approved a schedule or defined a temperature trigger."
+      },
+      {
+        "outlet": "Fictional Northglass Block Exchange (neighborhood outlet)",
+        "report": "Fictional report: transit users ask whether the final evening bus would still serve the library, while staff representatives ask how additional hours could be covered without extending a single shift."
+      }
+    ],
+    "bridge": "What access and staffing conditions should be checked together before choosing hours, including whether visitors can travel home after the room closes?",
+    "branches": [
+      "Opening-hour triggers and clear notice of which days the room would be available.",
+      "Staff coverage and safe, practical travel home for visitors after closing."
+    ],
+    "updateTitle": "[Fictional] Board requests transit and staffing checks",
+    "update": "Fictional follow-up: the board asks staff to compare proposed hours with the evening bus timetable and prepare a staffing plan before setting a trigger.",
+    "updateScope": "No extended hours or heat trigger has been approved. The requested checks do not establish health outcomes or guarantee transport availability."
+  },
+  {
+    "id": "coastal-grazing-qadira",
+    "title": "[Fictional] Qadira council considers a seasonal coastal path",
+    "place": "Tamar Reach, fictional Qadira, Middle East",
+    "question": "Could a seasonal walking path improve access to the shore while protecting nesting areas and keeping customary access routes clear?",
+    "summary": "Wholly fictional scenario. A coastal council is considering a temporary marked path and seasonal access rules. Reports present recreation, habitat monitoring, and local access questions without claiming ecological findings or identifying a real community.",
+    "sources": [
+      {
+        "outlet": "Fictional Tamar Coast Bulletin (local newspaper)",
+        "report": "Fictional report: the council's sketch routes visitors along an existing track and proposes temporary markers during a seasonal period. The route has not been surveyed with local users."
+      },
+      {
+        "outlet": "Fictional Shoreline Field Cooperative (independent community outlet)",
+        "report": "Fictional report: volunteer observers ask that any path plan include a way to record nesting activity, while fishers ask whether the marked route would interfere with customary access to the water."
+      }
+    ],
+    "bridge": "How could the council review nesting observations and customary access with local users before marking a route, without treating either concern as already resolved?",
+    "branches": [
+      "Seasonal nesting observations and who is qualified to interpret them.",
+      "Customary shore access and the proposed path's effect on fishing routes.",
+      "Visitor access and how a temporary marker could be reviewed or removed."
+    ],
+    "updateTitle": "[Fictional] Council postpones markers pending a joint route review",
+    "update": "Fictional follow-up: the council delays placing markers and invites local users and volunteer observers to walk the proposed route before the seasonal decision.",
+    "updateScope": "No path or seasonal restriction is in effect. The route review does not establish nesting impact or settle access rights."
+  }
+]

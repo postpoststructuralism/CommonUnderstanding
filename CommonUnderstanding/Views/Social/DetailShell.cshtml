@@ -29,6 +29,11 @@
         </div>
     </header>
 
+    @if (ViewBag.RelatedPublicArguments is CommonUnderstanding.Services.Social.RelatedPublicArgumentsResult relatedArguments)
+    {
+        <partial name="_RelatedPublicArguments" model="relatedArguments" />
+    }
+
     <div class="detail-layout">
         <main class="analysis-main detail-fragment"
               data-fragment-url="@Url.Action("AnalysisDetail", "SocialView", new { id = Model.ArgumentId })"

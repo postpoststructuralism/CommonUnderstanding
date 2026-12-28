@@ -1,0 +1,23 @@
+@model CommonUnderstanding.Services.Social.RelatedPublicArgumentsResult
+
+<section class="card my-3 p-3" aria-labelledby="related-public-arguments-heading">
+    <h2 id="related-public-arguments-heading" class="h5">Related public arguments</h2>
+    @if (Model.Unavailable)
+    {
+        <p class="mb-0">Related arguments are temporarily unavailable.</p>
+    }
+    else if (Model.Arguments.Count == 0)
+    {
+        <p class="mb-0">No related public arguments found.</p>
+    }
+    else
+    {
+        <p class="text-muted small">Similar wording does not imply agreement.</p>
+        <ul class="mb-0">
+            @foreach (var argument in Model.Arguments)
+            {
+                <li><a asp-controller="SocialView" asp-action="Detail" asp-route-id="@argument.Id">@argument.Heading</a></li>
+            }
+        </ul>
+    }
+</section>

@@ -14,17 +14,20 @@ public class WorldviewService
     private readonly IDbContextFactory<ApplicationDbContext> _dbFactory;
     private readonly WorldviewConvergencePlugin _convergencePlugin;
     private readonly XPAwardService _xpAwards;
+    private readonly ISchwartzClassifierClient _schwartzClassifierClient;
     private readonly ILogger<WorldviewService> _logger;
 
     public WorldviewService(
         IDbContextFactory<ApplicationDbContext> dbFactory,
         WorldviewConvergencePlugin convergencePlugin,
         XPAwardService xpAwards,
+        ISchwartzClassifierClient schwartzClassifierClient,
         ILogger<WorldviewService> logger)
     {
         _dbFactory = dbFactory;
         _convergencePlugin = convergencePlugin;
         _xpAwards = xpAwards;
+        _schwartzClassifierClient = schwartzClassifierClient;
         _logger = logger;
     }
 
@@ -103,11 +106,7 @@ public class WorldviewService
             OrderIndex = worldview.WorldviewChains.Count
         });
 
-        worldview.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync(ct);
-
-        // Recompute Schwartz vector and embedding centroid synchronously (cheap operation)
-        await UpdateWorldviewMetadataAsync(worldviewId, db, ct);
+        await UpdateWorldviewMetadataAsync(worldview, db, ct);
 
         // Award XP when a worldview reaches 2+ chains and is published
         if (worldview.IsPublic && worldview.WorldviewChains.Count >= 2)
@@ -124,21 +123,17 @@ public class WorldviewService
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
-        var link = await db.WorldviewChains
-            .FirstOrDefaultAsync(wc =>
-                wc.WorldviewId == worldviewId &&
-                wc.ArgumentChainId == chainId &&
-                wc.Worldview.UserId == requestingUserId, ct);
+        var worldview = await db.Worldviews
+            .Include(w => w.WorldviewChains)
+            .FirstOrDefaultAsync(w => w.Id == worldviewId && w.UserId == requestingUserId, ct);
+        if (worldview is null) return false;
 
+        var link = worldview.WorldviewChains.FirstOrDefault(item => item.ArgumentChainId == chainId);
         if (link is null) return false;
 
+        worldview.WorldviewChains.Remove(link);
         db.WorldviewChains.Remove(link);
-
-        var worldview = await db.Worldviews.FindAsync(new object[] { worldviewId }, ct);
-        if (worldview is not null) worldview.UpdatedAt = DateTime.UtcNow;
-
-        await db.SaveChangesAsync(ct);
-        await UpdateWorldviewMetadataAsync(worldviewId, db, ct);
+        await UpdateWorldviewMetadataAsync(worldview, db, ct);
 
         return true;
     }
@@ -185,32 +180,33 @@ public class WorldviewService
 
     /// <summary>
     /// Recomputes the Schwartz vector and embedding centroid for a worldview.
-    /// Called synchronously on chain add/remove — centroid is a pure vector average, no API call needed.
+    /// Called when a chain is added or removed so derived metadata stays in the same save as the change.
     /// </summary>
     private async Task UpdateWorldviewMetadataAsync(
-        Guid worldviewId,
+        Worldview worldview,
         ApplicationDbContext db,
         CancellationToken ct)
     {
-        var worldview = await db.Worldviews
-            .Include(w => w.WorldviewChains)
-                .ThenInclude(wc => wc.ArgumentChain)
-            .FirstOrDefaultAsync(w => w.Id == worldviewId, ct);
-
-        if (worldview is null) return;
-
-        var allArgIds = worldview.WorldviewChains
-            .SelectMany(wc => wc.ArgumentChain?.ArgumentIds ?? Array.Empty<Guid>())
+        var chainIds = worldview.WorldviewChains
+            .Select(link => link.ArgumentChainId)
             .Distinct()
             .ToList();
-
-        if (allArgIds.Count == 0) return;
-
-        // Fetch argument metadata for Schwartz vector computation
-        var args = await db.SocialArguments
-            .AsNoTracking()
-            .Where(a => allArgIds.Contains(a.Id))
-            .ToListAsync(ct);
+        List<ArgumentChain> chains = chainIds.Count == 0
+            ? []
+            : await db.ArgumentChains
+                .AsNoTracking()
+                .Where(chain => chainIds.Contains(chain.Id))
+                .ToListAsync(ct);
+        var allArgIds = chains
+            .SelectMany(chain => chain.ArgumentIds)
+            .Distinct()
+            .ToList();
+        List<SocialArgument> args = allArgIds.Count == 0
+            ? []
+            : await db.SocialArguments
+                .AsNoTracking()
+                .Where(argument => allArgIds.Contains(argument.Id))
+                .ToListAsync(ct);
 
         // Aggregate Schwartz values (union)
         worldview.SchwartzValues = args
@@ -219,32 +215,16 @@ public class WorldviewService
             .ToArray();
 
         // Compute 10-dimensional Schwartz vector (frequency-weighted)
-        worldview.SchwartzVector = ComputeSchwartzVector(args);
+        worldview.SchwartzVector = await _schwartzClassifierClient.ComputeAsync(
+            args.Select(argument => argument.SchwartzValues),
+            ct);
 
         // Compute embedding centroid
         var embeddings = args.Select(a => a.Embedding).ToList();
         var centroid = ScoringAlgorithms.ComputeCentroid(embeddings);
-        if (centroid is not null)
-            worldview.Embedding = centroid;
+        worldview.Embedding = centroid;
 
         worldview.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
-    }
-
-    private static double[] ComputeSchwartzVector(List<SocialArgument> args)
-    {
-        var dims = WorldviewConvergencePlugin.SchwartzDimensions;
-        var vector = new double[dims.Length];
-
-        if (args.Count == 0) return vector;
-
-        for (int i = 0; i < dims.Length; i++)
-        {
-            int count = args.Count(a =>
-                a.SchwartzValues.Contains(dims[i], StringComparer.OrdinalIgnoreCase));
-            vector[i] = (double)count / args.Count;
-        }
-
-        return vector;
     }
 }

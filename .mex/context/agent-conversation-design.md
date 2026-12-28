@@ -1,7 +1,6 @@
 ---
 name: agent-conversation-design
 description: Architecture and design for the conversation-first agent rewrite. The agent drives interaction; the conversation is the primary interface.
-last_updated: 2026-10-21
 status: implemented (phases 1-4 complete, phase 5 pending)
 triggers:
   - "agent"
@@ -18,7 +17,7 @@ edges:
     condition: when implementing agent or conversation code
   - target: context/decisions.md
     condition: when making architectural choices about the agent
-last_updated: 2026-11-21
+last_updated: 2026-12-27
 ---
 
 # Agent Conversation Design
@@ -30,6 +29,16 @@ last_updated: 2026-11-21
 The application becomes an **agent that drives the conversation**. The agent is the persistent, evolving presence — it remembers, learns, and works with human interlocutors to build common understanding between them. The agent mediates, facilitates, and synthesizes. It is not a tool the user operates; it is a collaborator the user converses with.
 
 **Soothing.** The interface is calm, focused, and minimal. Not a firehose of data. Not a dashboard of metrics. A conversation that surfaces what matters when it matters.
+
+The conversation view keeps submitted user messages in a collapsed-by-default, navigable list. The thread follows the newest turn after sending and initially after history loads; selecting an older submitted message supports browsing without forcing the thread back to the latest. Confirmed submissions enter the list only after the send API succeeds. New-turn transitions use a brief blue accent and respect reduced-motion preferences.
+
+## Token Usage Widget
+
+The conversation header's Tokens button opens a native modal with last-request, current-session, and account-lifetime token totals from `GET /api/conversation/token-usage`. Provider-reported input/output/total counts are stored on conversation records; missing usage remains unknown rather than estimated. Lifetime covers recorded conversations for the authenticated account, not all AI features or provider billing. Guests see only their current server-managed session. Earlier untracked history cannot be reconstructed. Apply migration `20261217194623_AddConversationTokenUsage` through the normal database update workflow before running the updated application; it has not been applied to shared databases. Focused persistence/isolation and reader tests pass (10 tests), and mocked-DOM popup checks cover loading, counts, unknown values, errors, stale responses, and closing/focus.
+
+## Wikipedia First Pass
+
+Each turn runs a first pass on the newest user message independently of the agent-tools flag. It extracts public empirical claims, uses Wikipedia as a first source, and appends preliminary comparisons and revision links to the reply and history. Prior messages and account/session identifiers are not sent to Wikipedia. No match or failure leaves the claim unchecked. The token widget reports the last turn, including first-pass AI calls when all relevant providers report usage.
 
 ## Capability and Memory Boundaries
 

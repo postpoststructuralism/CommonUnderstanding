@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+    <title>The Understanding Feed · Editorial pilot</title>
+    <link rel="stylesheet" href="./pilot.css">
+    <script defer src="./pilot.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="masthead">
+        <div class="wrap masthead-inner">
+            <span class="brand">Common Understanding</span>
+            <span class="badge">Fictional simulation · Not production</span>
+        </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1">
+        <div class="intro">
+            <p class="kicker">Phase 01 / Editorial pilot</p>
+            <h1>The Understanding Feed</h1>
+            <p>Start with the news. Compare what was reported, find where perspectives differ, and notice what a new development changes.</p>
+        </div>
+        <p class="privacy" id="privacy-note"><strong>Private to this tab.</strong> No account, publishing, or tracking. Your writing is held in memory only; reload, close the tab, or clear it to start over. Please use fictional details.</p>
+        <p id="load-status" role="status">Loading the fictional events…</p>
+        <noscript><p>JavaScript is needed to load and explore this local simulation.</p></noscript>
+        <div class="layout" id="pilot" hidden>
+            <nav class="feed" aria-labelledby="feed-heading">
+                <p class="kicker">The edition</p>
+                <h2 id="feed-heading" tabindex="-1">World Events</h2>
+                <p class="muted">Newest first, in the fictional editorial timeline.</p>
+                <ol id="event-list"></ol>
+            </nav>
+            <article class="story" aria-labelledby="story-title">
+                <header class="story-header">
+                    <p class="kicker" id="story-place" dir="auto"></p>
+                    <h2 id="story-title" tabindex="-1" dir="auto"></h2>
+                    <p id="story-summary" dir="auto"></p>
+                    <nav class="actions story-links" aria-label="Explore this story">
+                        <a href="#feed-heading">Back to World Events</a>
+                        <a href="#coverage-heading">Compare coverage</a>
+                        <a href="#question-heading">Explore the question</a>
+                        <a href="#reflection-heading">Add my perspective</a>
+                    </nav>
+                </header>
+
+                <section aria-labelledby="coverage-heading">
+                    <p class="kicker">01 / Reporting</p>
+                    <h3 id="coverage-heading" tabindex="-1">Compare coverage</h3>
+                    <p class="muted">Read each fictional outlet’s account side by side. Different emphasis or missing coverage does not establish a contradiction; the number of outlets isn’t a measure of evidence.</p>
+                    <ul id="source-list" class="source-grid"></ul>
+                </section>
+
+                <section aria-labelledby="question-heading">
+                    <p class="kicker">02 / Inquiry</p>
+                    <h3 id="question-heading" tabindex="-1">The shared question</h3>
+                    <p class="question" id="story-question" dir="auto"></p>
+                    <h4>Scoped branches</h4>
+                    <ul id="branch-list" class="branches"></ul>
+                </section>
+
+                <section aria-labelledby="reflection-heading">
+                    <p class="kicker">03 / Reflection</p>
+                    <h3 id="reflection-heading" tabindex="-1">Your private perspective</h3>
+                    <p class="muted">Write in your own words. Review one statement at a time, keep its conditions, or add an idea outside the listed branches. Editing a draft never changes a confirmed position.</p>
+                    <form id="reflection-form" autocomplete="off" aria-describedby="privacy-note">
+                        <div class="reflection-grid">
+                            <div class="field">
+                                <label for="original">Original wording</label>
+                                <textarea id="original" rows="4" maxlength="2000" dir="auto" spellcheck="false" placeholder="What do you think, and under what conditions?"></textarea>
+                                <button type="button" id="draft-interpretation" class="secondary">Copy original to interpretation</button>
+                            </div>
+                            <div class="field">
+                                <label for="interpretation">Editable interpretation</label>
+                                <textarea id="interpretation" rows="4" maxlength="2000" dir="auto" spellcheck="false" placeholder="State one idea in words that are fair to you." required></textarea>
+                                <button type="button" id="reject-interpretation" class="quiet">Discard interpretation draft</button>
+                            </div>
+                        </div>
+                        <div class="reflection-grid">
+                            <div class="field">
+                                <label for="position-scope">Scope</label>
+                                <select id="position-scope"></select>
+                            </div>
+                            <div class="field">
+                                <label for="stance">Your stance on this statement</label>
+                                <select id="stance" required>
+                                    <option value="">Choose a stance</option>
+                                    <option value="accept">Accept</option>
+                                    <option value="reject">Reject</option>
+                                    <option value="partially_accept">Partially accept</option>
+                                    <option value="conditional">Conditional</option>
+                                    <option value="uncertain">Uncertain</option>
+                                    <option value="not_applicable">Not applicable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field" id="qualification-field" hidden>
+                            <label for="qualification" id="qualification-label">Qualification</label>
+                            <input id="qualification" maxlength="500" dir="auto" spellcheck="false" type="text">
+                        </div>
+                        <div class="actions">
+                            <button id="confirm-position" type="submit">Confirm private position</button>
+                            <button id="new-position" type="button" class="secondary">Start another statement</button>
+                        </div>
+                    </form>
+                    <div class="history">
+                        <h4>Private position history</h4>
+                        <p id="history-empty" class="muted">No confirmed positions. Your stance is unexplored.</p>
+                        <ol id="position-history" reversed></ol>
+                    </div>
+                </section>
+
+                <section aria-labelledby="bridge-heading">
+                    <p class="kicker">04 / Perspective</p>
+                    <h3 id="bridge-heading" tabindex="-1">Try a bridge</h3>
+                    <div id="sam-section" class="sam" hidden>
+                        <button id="show-sam" type="button" class="secondary" aria-expanded="false" aria-controls="sam-account">View Sam’s shared account</button>
+                        <div id="sam-account" hidden>
+                            <h4>Sam’s shared account <span class="badge">Fictional participant</span></h4>
+                            <blockquote>“I favor the lane because unreliable travel puts jobs at risk. My estimate is about peak-hour riders.”</blockquote>
+                            <p>Sam’s stated premise: workers need dependable transport. Sam has not shared a view about late shifts.</p>
+                        </div>
+                    </div>
+                    <p class="muted" id="bridge-intro"></p>
+                    <div class="bridge-card">
+                        <p class="kicker" id="bridge-kind">Editorial prompt</p>
+                        <p id="bridge-prompt" dir="auto"></p>
+                        <p id="bridge-context" class="muted"></p>
+                        <p id="bridge-status" class="bridge-status" hidden></p>
+                        <div id="bridge-actions" class="actions">
+                            <button id="bridge-accurate" type="button" class="secondary">Accurate</button>
+                            <button id="bridge-correct" type="button" class="secondary" aria-expanded="false" aria-controls="bridge-form">Correct this</button>
+                            <button id="bridge-skip" type="button" class="quiet">Skip</button>
+                        </div>
+                        <form id="bridge-form" autocomplete="off" hidden>
+                            <div class="field">
+                                <label for="bridge-correction">What would make this bridge fairer?</label>
+                                <textarea id="bridge-correction" rows="3" maxlength="1000" dir="auto" spellcheck="false" required></textarea>
+                            </div>
+                            <button id="save-bridge-correction" type="submit">Save private correction</button>
+                        </form>
+                        <p id="bridge-feedback" class="saved-feedback" dir="auto" hidden></p>
+                    </div>
+                </section>
+
+                <section class="updates" aria-labelledby="update-heading">
+                    <p class="kicker">05 / Developments</p>
+                    <h3 id="update-heading" tabindex="-1">Revisit the question</h3>
+                    <p class="muted">Simulate a later event on the same question. The original reporting remains in place.</p>
+                    <button id="reveal-update" type="button">Reveal follow-up event</button>
+                    <article id="follow-up-event" class="follow-up" aria-labelledby="follow-up-title" hidden>
+                        <p class="kicker">Follow-up event · Simulated later in the timeline</p>
+                        <h4 id="follow-up-title" tabindex="-1" dir="auto"></h4>
+                        <p id="follow-up-report" dir="auto"></p>
+                        <p><strong>Scope and open issues:</strong> <span id="follow-up-scope" dir="auto"></span></p>
+                        <p><strong>Earlier bridge is stale.</strong> It was written for the original reporting. Recheck the scope before applying it to this event. Nothing was changed in your original wording, draft, or confirmed positions.</p>
+                        <p id="review-status"></p>
+                        <a id="review-positions" href="#reflection-heading" hidden>Go to private positions</a>
+                    </article>
+                </section>
+            </article>
+        </div>
+        <div id="reset-controls" class="reset-controls actions" hidden>
+            <button id="clear-story" type="button" class="secondary">Clear this story’s private work</button>
+            <button id="reset-pilot" type="button" class="quiet">Reset all pilot activity</button>
+        </div>
+        <div id="pilot-status" class="sr-only" role="status" aria-atomic="true"></div>
+    </main>
+    <footer class="wrap page-footer">Editorial simulation · All reporting and participants are fictional.</footer>
+</body>
+</html>

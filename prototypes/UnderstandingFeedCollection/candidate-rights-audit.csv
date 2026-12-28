@@ -1,0 +1,36 @@
+id,status,terms_url,reason
+agencia-publica,private-metadata-active,https://apublica.org/republique/,Original reporting only; not an approval for publication or AI
+eldiario,conditional,https://www.eldiario.es/aviso-legal-eldiario-es/,Noncommercial-only; separate publisher-owned items
+propublica,permission-needed,https://www.propublica.org/steal-our-stories,No clear grant verified for persistent application collection
+npr,permission-needed,https://www.npr.org/about-npr/179876898/terms-of-use#ContentFeeds,Limited noncommercial applications; persistent storage unclear
+bbc-news,restricted,https://www.bbc.co.uk/usingthebbc/terms/can-i-use-bbc-content/,Metadata extraction from RSS restricted
+bristol-cable,restricted,https://thebristolcable.org/terms/,Automated extraction restricted
+nos,restricted,https://over.nos.nl/organisatie/algemene-voorwaarden-nos/,Automated data collection requires permission
+the-narwhal,restricted,https://thenarwhal.ca/privacy-terms/#restrictions,Automated monitoring or copying requires consent
+halifax-examiner,restricted,https://www.halifaxexaminer.ca/about/termsandconditions/,Software-assisted collection restricted
+nyt,restricted,https://static01.nyt.com/services/xml/rss/termsconditions.html,Personal reading does not authorize this application
+la-presse,restricted,https://info.lapresse.ca/conditions-d-utilisation,Personal single-device use; no server caching
+abc-au,restricted,https://help.abc.net.au/hc/en-us/articles/360001548096-ABC-Terms-of-Use,Personal noncommercial use only
+smh,restricted,https://www.smh.com.au/rssheadlines,Personal news-reader use only
+rnz,restricted,https://www.rnz.co.nz/about/legal,News RSS personal use only
+newsroom-nz,restricted,https://newsroom.co.nz/terms-and-conditions/,Browser-only access and automation restrictions
+hkfp,permission-needed,https://hongkongfp.com/hkfp-image-and-article-licensing/,No applicable collector licence verified
+png-post-courier,restricted,https://www.postcourier.com.pg/post-courier-term-and-condition/,Personal use only
+club-of-mozambique,unverified,,Current terms inconclusive
+indian-express,unverified,,Current terms inconclusive
+le-monde,unverified,,Current terms inconclusive
+helsingin-sanomat,unverified,,Current terms inconclusive
+crikey,unverified,,Current terms inconclusive
+vnexpress,unverified,,Current terms inconclusive
+nawaat,unverified,,No applicable grant verified
+lefaso,unverified,,No applicable grant verified
+onlinekhabar,unverified,,No applicable grant verified
+nhk,unverified,,No applicable grant verified
+mindanews,unverified,,No applicable grant verified
+notes-from-poland,unverified,,No applicable grant verified
+g1,unverified,,No applicable grant verified
+ciper,unverified,,No applicable grant verified
+la-silla-vacia,unverified,,No applicable grant verified
+nunatsiaq,unverified,,No applicable grant verified
+la-opinion,unverified,,No applicable grant verified
+echo,unverified,,No applicable grant verified

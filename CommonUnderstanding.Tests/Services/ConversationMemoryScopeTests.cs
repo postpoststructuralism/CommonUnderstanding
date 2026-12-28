@@ -75,6 +75,59 @@ public sealed class ConversationMemoryScopeTests
         Assert.Equal(new[] { "newest", "middle" }, reflections.Select(entry => entry.Title));
     }
 
+    [Fact]
+    public async Task TokenTotalsPersistUsageAndSeparateOwnerLifetimeFromSession()
+    {
+        var factory = CreateFactory();
+        var service = new ConversationPersistenceService(factory, NullLogger<ConversationPersistenceService>.Instance);
+        await service.SaveTurnAsync("owner-a", "session-a", "first", "reply", tokenUsage: new(10, 5, 15));
+        await service.SaveTurnAsync("owner-a", "session-b", "second", "reply", tokenUsage: new(20, 10, 30));
+        await service.SaveTurnAsync("owner-b", "session-a", "excluded", "reply", tokenUsage: new(100, 100, 200));
+        await service.SaveTurnAsync(null, "session-a", "guest", "reply", tokenUsage: new(2, 3, 5));
+        await service.SaveTurnAsync(null, "session-b", "other guest", "reply", tokenUsage: new(9, 9, 18));
+
+        var summary = await service.GetTokenUsageSummaryAsync("owner-a", "session-a");
+        Assert.Equal(new ConversationTokenUsage(10, 5, 15), summary.LatestRequest);
+        Assert.Equal(15L, summary.SessionTokens);
+        Assert.Equal(45L, summary.LifetimeTokens);
+        var guest = await service.GetTokenUsageSummaryAsync(null, "session-a");
+        Assert.Equal(5L, guest.SessionTokens);
+        Assert.Equal(5L, guest.LifetimeTokens);
+    }
+
+    [Fact]
+    public async Task LatestUnknownUsageDoesNotReturnOlderTrackedRequest()
+    {
+        var factory = CreateFactory();
+        await using (var db = factory.CreateDbContext())
+        {
+            var older = Record("owner-a", "session-a", "tracked", DateTimeOffset.UtcNow.AddMinutes(-1));
+            older.TotalTokens = 12;
+            db.ConversationRecords.AddRange(older, Record("owner-a", "session-a", "unknown"));
+            await db.SaveChangesAsync();
+        }
+        var service = new ConversationPersistenceService(factory, NullLogger<ConversationPersistenceService>.Instance);
+        var summary = await service.GetTokenUsageSummaryAsync("owner-a", "session-a");
+        Assert.Null(summary.LatestRequest.TotalTokens);
+        Assert.Equal(12L, summary.SessionTokens);
+        Assert.Equal(12L, summary.LifetimeTokens);
+    }
+
+    [Fact]
+    public async Task UntrackedHistoryIsUnknownButTrackedZeroIsZero()
+    {
+        var factory = CreateFactory();
+        var service = new ConversationPersistenceService(factory, NullLogger<ConversationPersistenceService>.Instance);
+        await service.SaveTurnAsync("owner-a", "session-a", "unknown", "reply");
+        var unknown = await service.GetTokenUsageSummaryAsync("owner-a", "session-a");
+        Assert.Null(unknown.SessionTokens);
+        Assert.Null(unknown.LifetimeTokens);
+        await service.SaveTurnAsync("owner-a", "session-a", "zero", "reply", tokenUsage: new(0, 0, 0));
+        var zero = await service.GetTokenUsageSummaryAsync("owner-a", "session-a");
+        Assert.Equal(0L, zero.SessionTokens);
+        Assert.Equal(0L, zero.LifetimeTokens);
+    }
+
     private static ConversationRecord Record(
         string? userId,
         string sessionId,

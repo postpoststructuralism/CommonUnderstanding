@@ -46,6 +46,7 @@ public class ConversationApiController : ControllerBase
             return BadRequest(new { error = "Message is required." });
         }
 
+        HttpContext.Session.SetString("ConversationActive", "true");
         var sessionId = HttpContext.Session.Id;
         var userId = GetCurrentUserId();
 
@@ -65,9 +66,10 @@ public class ConversationApiController : ControllerBase
         var response = await _agent.RespondAsync(
             request.Message, history,
             userId: userId,
-            sessionId: sessionId);
+            sessionId: sessionId,
+            cancellationToken: HttpContext.RequestAborted);
 
-        return Ok(new { response, sessionId });
+        return Ok(new { response = response.Response, sessionId, tokenUsage = response.TokenUsage });
     }
 
     /// <summary>
@@ -108,6 +110,16 @@ public class ConversationApiController : ControllerBase
             return NotFound(new { error = "Journal entry not found." });
 
         return Ok(entry);
+    }
+
+    /// <summary>Get recorded conversation token consumption for the current user and session.</summary>
+    [HttpGet("token-usage")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult<CommonUnderstanding.Models.ConversationTokenUsageSummary>> GetTokenUsage(
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _persistence.GetTokenUsageSummaryAsync(
+            GetCurrentUserId(), HttpContext.Session.Id, cancellationToken));
     }
 
     private string? GetCurrentUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);

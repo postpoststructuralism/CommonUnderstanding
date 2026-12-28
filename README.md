@@ -222,6 +222,10 @@ Each response is analyzed using AI to extract:
 - **Emotional markers** - Certainty, intensity, internal conflict
 - **Reasoning patterns** - Consequentialist, deontological, virtue ethics
 
+Conversation turns and formal argument analyses automatically run a Wikipedia first pass for public empirical claims. The pass compares up to four consequential claims with cited passages from specific Wikipedia revisions and shows reference leads separately from verified evidence. It skips purely normative and private claims; no match or failed lookup is not a verdict. The cited sources are not fetched or verified, and the pass does not change evidence weights or graph confidence.
+
+Apply the SQL Server migration `AddWikipediaFirstPass` before running this version against an existing database. Existing analyses gain a Wikipedia pass only when reanalyzed.
+
 ### 3. Bayesian Update
 Your belief model is updated statistically:
 - **Priors** are updated with new evidence

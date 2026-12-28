@@ -32,13 +32,16 @@ public class ReferenceFrameworkFitService : IReferenceFrameworkFitService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _dbFactory;
     private readonly EmbeddingService _embeddingService;
+    private readonly IReferenceFrameworkSearchIndex? _searchIndex;
 
     public ReferenceFrameworkFitService(
         IDbContextFactory<ApplicationDbContext> dbFactory,
-        EmbeddingService embeddingService)
+        EmbeddingService embeddingService,
+        IReferenceFrameworkSearchIndex? searchIndex = null)
     {
         _dbFactory = dbFactory;
         _embeddingService = embeddingService;
+        _searchIndex = searchIndex;
     }
 
     public async Task<IReadOnlyList<ReferenceFramework>> GetAvailableFrameworksAsync(
@@ -88,7 +91,7 @@ public class ReferenceFrameworkFitService : IReferenceFrameworkFitService
         db.ReferenceFrameworks.Where(framework =>
             framework.IsShared || (userId != null && framework.Owners.Any(owner => owner.UserId == userId)));
 
-    private static async Task<ReferenceFrameworkFitResult> ScoreAsync(
+    private async Task<ReferenceFrameworkFitResult> ScoreAsync(
         ApplicationDbContext db,
         Guid frameworkId,
         string? userId,
@@ -102,6 +105,21 @@ public class ReferenceFrameworkFitService : IReferenceFrameworkFitService
             .Include(item => item.Propositions)
             .FirstOrDefaultAsync(item => item.Id == frameworkId, cancellationToken)
             ?? throw new KeyNotFoundException("Reference framework not found or not accessible.");
+
+        IReadOnlyList<Guid>? searchCandidates = null;
+        if (_searchIndex?.IsEnabled == true)
+        {
+            var propositions = framework.Propositions.ToList();
+            await _searchIndex.IndexFrameworkAsync(framework.Id, propositions, cancellationToken);
+            if (targetEmbedding is not null)
+            {
+                searchCandidates = await _searchIndex.FindCandidatePropositionsAsync(
+                    framework.Id,
+                    targetEmbedding,
+                    candidateLimit: 10,
+                    cancellationToken);
+            }
+        }
 
         var matches = framework.Propositions.Select(reference =>
         {
@@ -141,6 +159,18 @@ public class ReferenceFrameworkFitService : IReferenceFrameworkFitService
 
         var support = matches.Where(item => item.RelationshipType == ReferenceRelationshipType.Supports).ToList();
         var tension = matches.Where(item => item.RelationshipType == ReferenceRelationshipType.Tensions).ToList();
+        var strongestMatches = searchCandidates is { Count: > 0 }
+            ? matches
+                .Where(match => searchCandidates.Contains(match.ReferencePropositionId))
+                .OrderByDescending(item => item.RelationshipType != ReferenceRelationshipType.Unclassified)
+                .ThenByDescending(item => item.RelationshipType == ReferenceRelationshipType.Tensions ? 1 - item.Similarity : item.Similarity)
+                .Take(10)
+                .ToList()
+            : matches
+                .OrderByDescending(item => item.RelationshipType != ReferenceRelationshipType.Unclassified)
+                .ThenByDescending(item => item.RelationshipType == ReferenceRelationshipType.Tensions ? 1 - item.Similarity : item.Similarity)
+                .Take(10)
+                .ToList();
         return new ReferenceFrameworkFitResult(
             framework.Id,
             framework.Name,
@@ -149,9 +179,6 @@ public class ReferenceFrameworkFitService : IReferenceFrameworkFitService
             support.Count,
             tension.Count,
             matches.Count - support.Count - tension.Count,
-            matches.OrderByDescending(item => item.RelationshipType != ReferenceRelationshipType.Unclassified)
-                .ThenByDescending(item => item.RelationshipType == ReferenceRelationshipType.Tensions ? 1 - item.Similarity : item.Similarity)
-                .Take(10)
-                .ToList());
+            strongestMatches);
     }
 }

@@ -38,7 +38,28 @@ public class ConversationRecord
     /// Stored separately from the visible response.
     /// </summary>
     public string? AgentInternalReflection { get; set; }
+
+    public long? InputTokens { get; set; }
+
+    public long? OutputTokens { get; set; }
+
+    public long? TotalTokens { get; set; }
 }
+
+/// <summary>Provider-reported token usage for one successful model response.</summary>
+public sealed record ConversationTokenUsage(long? InputTokens, long? OutputTokens, long? TotalTokens);
+
+/// <summary>Token usage summaries for the latest request, active session, and account history.</summary>
+public sealed record ConversationTokenUsageSummary(
+    ConversationTokenUsage LatestRequest,
+    long? SessionTokens,
+    long? LifetimeTokens);
+
+/// <summary>Agent response and provider-reported token usage, when available.</summary>
+public sealed record ConversationAgentResponse(
+    string Response,
+    ConversationTokenUsage TokenUsage,
+    bool IsModelResponse);
 
 /// <summary>
 /// A journal entry written by the agent — a reflection on conversations,

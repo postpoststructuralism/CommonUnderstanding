@@ -23,7 +23,7 @@ edges:
 # Broad inventory: ground only claims embodied by a small number of symbols.
 # Entry shape: { node: "function:<tier-1-id>", fingerprint: "mh:64:<hex>" }
 grounds_to: []
-last_updated: 2026-08-02
+last_updated: 2026-12-18
 ---
 
 # Stack
@@ -46,6 +46,10 @@ last_updated: 2026-08-02
 - **MathNet.Numerics 5.0.0** — numerical support for Bayesian and graph-analysis services.
 - **EF Core providers** — use `Microsoft.EntityFrameworkCore.SqlServer` or `Npgsql.EntityFrameworkCore.PostgreSQL`, selected by `DatabaseProvider`.
 - **StackExchange.Redis cache integration 9.0.0** — optional distributed caching support.
+- **Azure.Identity 1.21.0** — local `DefaultAzureCredential` and deterministic production managed identity for Azure service clients.
+- **Azure.Search.Documents 12.1.0** and **Azure.Storage.Blobs 12.30.2** — managed-identity vector search and private Blob archival.
+- **Microsoft.Azure.AppConfiguration.AspNetCore 8.6.1** — optional dynamic configuration and feature-flag refresh.
+- **Azure.Monitor.OpenTelemetry.AspNetCore 1.6.0** — ASP.NET Core traces, metrics, and logs exported to workspace-based Application Insights.
 - **Bootstrap 5 and browser JavaScript** — server-rendered UI; no separate Node frontend build is present.
 
 ## What We Deliberately Do NOT Use

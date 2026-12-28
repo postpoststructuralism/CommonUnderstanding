@@ -121,6 +121,11 @@
     </div>
 </div>
 
+@if (CommonUnderstanding.Models.WikipediaFirstPassResult.FromStorage(claim?.WikipediaFirstPassJson) is { } wikipedia)
+{
+    <partial name="_WikipediaFirstPass" model="wikipedia" />
+}
+
 @if (TempData["Info"] is string infoMsg)
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">

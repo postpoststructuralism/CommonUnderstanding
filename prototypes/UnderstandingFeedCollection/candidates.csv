@@ -1,0 +1,61 @@
+id,outlet,region,country,language,kind,owner,feed_url,terms_url,decision,reviewer,reviewed_on,interval_minutes
+daily-maverick,Daily Maverick,Africa,South Africa,en,independent,unknown,https://www.dailymaverick.co.za/feed/,,pending,,,180
+groundup,GroundUp,Africa,South Africa,en,local,unknown,https://groundup.org.za/rss/,,pending,,,180
+punch,Punch,Africa,Nigeria,en,mainstream,unknown,https://punchng.com/feed/,,pending,,,180
+premium-times,Premium Times,Africa,Nigeria,en,independent,unknown,https://www.premiumtimesng.com/feed,,pending,,,180
+citinewsroom,Citi Newsroom,Africa,Ghana,en,mainstream,unknown,https://citinewsroom.com/feed/,,pending,,,180
+hespress,Hespress,Africa,Morocco,ar,mainstream,unknown,https://www.hespress.com/feed,,pending,,,180
+nawaat,Nawaat,Africa,Tunisia,ar,independent,unknown,https://nawaat.org/feed/,,pending,,,180
+lefaso,LeFaso.net,Africa,Burkina Faso,fr,local,unknown,https://lefaso.net/spip.php?page=backend,,pending,,,180
+addis-standard,Addis Standard,Africa,Ethiopia,en,independent,unknown,https://addisstandard.com/feed/,,pending,,,180
+club-of-mozambique,Club of Mozambique,Africa,Mozambique,en,local,unknown,https://clubofmozambique.com/feed/,,pending,,,180
+the-hindu,The Hindu,Asia,India,en,mainstream,unknown,https://www.thehindu.com/news/national/feeder/default.rss,,pending,,,180
+indian-express,The Indian Express,Asia,India,en,mainstream,unknown,https://indianexpress.com/feed/,,pending,,,180
+dawn,Dawn,Asia,Pakistan,en,mainstream,unknown,https://www.dawn.com/feeds/home,,pending,,,180
+onlinekhabar,Onlinekhabar,Asia,Nepal,ne,mainstream,unknown,https://www.onlinekhabar.com/feed,,pending,,,180
+nhk,NHK,Asia,Japan,ja,mainstream,unknown,https://www3.nhk.or.jp/rss/news/cat0.xml,,pending,,,180
+hkfp,Hong Kong Free Press,Asia,China,en,independent,unknown,https://hongkongfp.com/feed/,,pending,,,180
+cna-tw,Central News Agency,Asia,Taiwan,zh-Hant,mainstream,unknown,https://feeds.feedburner.com/rsscna/firstnews,,pending,,,180
+vnexpress,VnExpress,Asia,Vietnam,vi,mainstream,unknown,https://vnexpress.net/rss/tin-moi-nhat.rss,,pending,,,180
+mindanews,MindaNews,Asia,Philippines,en,local,unknown,https://mindanews.com/feed/,,pending,,,180
+al-jazeera,Al Jazeera,Asia,Qatar,ar,mainstream,unknown,https://www.aljazeera.net/aljazeerarss/arabcorss.xml,,pending,,,180
+bbc-news,BBC News,Europe,United Kingdom,en,mainstream,unknown,https://feeds.bbci.co.uk/news/rss.xml,,pending,,,180
+bristol-cable,The Bristol Cable,Europe,United Kingdom,en,local,unknown,https://thebristolcable.org/feed/,,pending,,,180
+le-monde,Le Monde,Europe,France,fr,mainstream,unknown,https://www.lemonde.fr/rss/une.xml,,pending,,,180
+tagesschau,Tagesschau,Europe,Germany,de,mainstream,unknown,https://www.tagesschau.de/xml/rss2/,,pending,,,180
+eldiario,elDiario.es,Europe,Spain,es,independent,unknown,https://www.eldiario.es/rss/,,pending,,,180
+il-post,Il Post,Europe,Italy,it,independent,unknown,https://www.ilpost.it/feed/,,pending,,,180
+nos,NOS,Europe,Netherlands,nl,mainstream,unknown,https://feeds.nos.nl/nosnieuwsalgemeen,,pending,,,180
+kyiv-independent,The Kyiv Independent,Europe,Ukraine,en,independent,unknown,https://kyivindependent.com/rss/,,pending,,,180
+notes-from-poland,Notes from Poland,Europe,Poland,en,independent,unknown,https://notesfrompoland.com/feed/,,pending,,,180
+helsingin-sanomat,Helsingin Sanomat,Europe,Finland,fi,mainstream,unknown,https://www.hs.fi/rss/tuoreimmat.xml,,pending,,,180
+g1,g1,Latin America and Caribbean,Brazil,pt,mainstream,unknown,https://g1.globo.com/rss/g1/,,pending,,,180
+agencia-publica,Agência Pública,Latin America and Caribbean,Brazil,pt,independent,unknown,https://apublica.org/feed/,,pending,,,180
+pagina-12,Página 12,Latin America and Caribbean,Argentina,es,mainstream,unknown,https://www.pagina12.com.ar/rss/portada,,pending,,,180
+biobio,BioBioChile,Latin America and Caribbean,Chile,es,mainstream,unknown,https://www.biobiochile.cl/lista/categorias/nacional/feed,,pending,,,180
+ciper,CIPER,Latin America and Caribbean,Chile,es,independent,unknown,https://www.ciperchile.cl/feed/,,pending,,,180
+la-silla-vacia,La Silla Vacía,Latin America and Caribbean,Colombia,es,independent,unknown,https://www.lasillavacia.com/feed/,,pending,,,180
+aristegui,Aristegui Noticias,Latin America and Caribbean,Mexico,es,independent,unknown,https://aristeguinoticias.com/feed/,,pending,,,180
+quintana-roo,Riviera Maya News,Latin America and Caribbean,Mexico,en,local,unknown,https://riviera-maya-news.com/feed/,,pending,,,180
+news-room-gy,News Room Guyana,Latin America and Caribbean,Guyana,en,local,unknown,https://newsroom.gy/feed/,,pending,,,180
+trinidad-newsday,Trinidad and Tobago Newsday,Latin America and Caribbean,Trinidad and Tobago,en,mainstream,unknown,https://newsday.co.tt/feed/,,pending,,,180
+cbc,CBC News,North America,Canada,en,mainstream,unknown,https://www.cbc.ca/webfeed/rss/rss-topstories,,pending,,,180
+la-presse,La Presse,North America,Canada,fr,mainstream,unknown,https://www.lapresse.ca/actualites/rss,,pending,,,180
+the-narwhal,The Narwhal,North America,Canada,en,independent,unknown,https://thenarwhal.ca/feed/,,pending,,,180
+halifax-examiner,Halifax Examiner,North America,Canada,en,local,unknown,https://www.halifaxexaminer.ca/feed/,,pending,,,180
+nunatsiaq,Nunatsiaq News,North America,Canada,en,local,unknown,https://nunatsiaq.com/feed/,,pending,,,180
+npr,NPR,North America,United States,en,mainstream,unknown,https://feeds.npr.org/1001/rss.xml,,pending,,,180
+nyt,The New York Times,North America,United States,en,mainstream,unknown,https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml,,pending,,,180
+propublica,ProPublica,North America,United States,en,independent,unknown,https://www.propublica.org/feeds/propublica/main,,pending,,,180
+texas-tribune,The Texas Tribune,North America,United States,en,local,unknown,https://www.texastribune.org/feeds/main/,,pending,,,180
+la-opinion,La Opinión,North America,United States,es,local,unknown,https://laopinion.com/feed/,,pending,,,180
+abc-au,ABC News Australia,Oceania,Australia,en,mainstream,unknown,https://www.abc.net.au/news/feed/51120/rss.xml,,pending,,,180
+smh,The Sydney Morning Herald,Oceania,Australia,en,mainstream,unknown,https://www.smh.com.au/rss/feed.xml,,pending,,,180
+crikey,Crikey,Oceania,Australia,en,independent,unknown,https://www.crikey.com.au/feed/,,pending,,,180
+echo,The Byron Shire Echo,Oceania,Australia,en,local,unknown,https://www.echo.net.au/feed/,,pending,,,180
+rnz,Radio New Zealand,Oceania,New Zealand,en,mainstream,unknown,https://www.rnz.co.nz/rss/national.xml,,pending,,,180
+spinoff,The Spinoff,Oceania,New Zealand,en,independent,unknown,https://thespinoff.co.nz/feed,,pending,,,180
+newsroom-nz,Newsroom,Oceania,New Zealand,en,independent,unknown,https://newsroom.co.nz/feed/,,pending,,,180
+fiji-times,The Fiji Times,Oceania,Fiji,en,mainstream,unknown,https://www.fijitimes.com.fj/feed/,,pending,,,180
+png-post-courier,Post-Courier,Oceania,Papua New Guinea,en,mainstream,unknown,https://www.postcourier.com.pg/feed/,,pending,,,180
+solomon-star,Solomon Star,Oceania,Solomon Islands,en,local,unknown,https://www.solomonstarnews.com/feed/,,pending,,,180

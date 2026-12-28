@@ -14,7 +14,7 @@ edges:
   - target: patterns/change-ai-integration.md
     condition: when a worker failure occurs inside an AI call
 grounds_to: []
-last_updated: 2026-09-22
+last_updated: 2026-12-19
 ---
 
 # Debug Background Processing
@@ -41,6 +41,7 @@ Interactive discovery enqueues response analysis and consumes prefetched questio
 - `ResponseProcessingQueue` is queue-driven and deliberately bypasses the activity gate so accepted user work can finish after its initiating request completes.
 - Baseline generation is disabled by default. Enable `BaselineContent:Enabled`, keep batches small, and use `GenerationSourceKey` plus `SourceArgumentId` to distinguish missing generation from incomplete analysis.
 - A baseline belief system must remain eligible for a batch while any generated post has no `SourceArgumentId`, even when every configured generation slot already exists; otherwise interrupted analysis cannot resume until new slots are requested.
+- For Cost Management Query calls, serialize JSON through the HTTP client (`JsonContent` in .NET); PowerShell `az rest --body $json` can return `Invalid query definition` when native argument marshalling alters the body. For scripts, send the body with `Invoke-RestMethod` and an ARM bearer token. Retry 429/503 using response retry headers, and treat missing billing rows as unverified rather than proof of zero spend.
 
 ## Verify
 - [ ] Enqueue returns promptly and one item reaches a terminal logged state.

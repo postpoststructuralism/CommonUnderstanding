@@ -1,0 +1,3 @@
+id,outlet,region,country,language,kind,owner,feed_url,terms_url,decision,reviewer,reviewed_on,interval_minutes
+local,Nambara Local,Africa,Nambara,en,community,unknown,local.xml,,fixture,,,30
+radio,Nambara Radio,Africa,Nambara,en,public,unknown,radio.xml,,fixture,,,30

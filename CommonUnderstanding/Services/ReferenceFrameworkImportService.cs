@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using CommonUnderstanding.Data;
 using CommonUnderstanding.Models;
 using CommonUnderstanding.Services.Social;
+using CommonUnderstanding.Services.Storage;
 using HtmlAgilityPack;
 using Microsoft.EntityFrameworkCore;
 using UglyToad.PdfPig;
@@ -35,15 +36,18 @@ public class ReferenceFrameworkImportService : IReferenceFrameworkImportService
     private readonly IDbContextFactory<ApplicationDbContext> _dbFactory;
     private readonly ArgumentDecompositionService _decompositionService;
     private readonly EmbeddingService _embeddingService;
+    private readonly ICommonUnderstandingBlobStore? _blobStore;
 
     public ReferenceFrameworkImportService(
         IDbContextFactory<ApplicationDbContext> dbFactory,
         ArgumentDecompositionService decompositionService,
-        EmbeddingService embeddingService)
+        EmbeddingService embeddingService,
+        ICommonUnderstandingBlobStore? blobStore = null)
     {
         _dbFactory = dbFactory;
         _decompositionService = decompositionService;
         _embeddingService = embeddingService;
+        _blobStore = blobStore;
     }
 
     public async Task<ReferenceFramework> ImportAsync(
@@ -132,6 +136,18 @@ public class ReferenceFrameworkImportService : IReferenceFrameworkImportService
 
         db.ReferenceFrameworks.Add(framework);
         await db.SaveChangesAsync(cancellationToken);
+        if (_blobStore?.IsEnabled == true)
+        {
+            await using var sourceStream = file.OpenReadStream();
+            await _blobStore.StoreReferenceSourceAsync(
+                framework.Id,
+                framework.Version,
+                framework.SourceFileName,
+                framework.SourceContentType,
+                sourceStream,
+                cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return framework;
     }

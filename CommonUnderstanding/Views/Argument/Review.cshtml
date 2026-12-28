@@ -30,6 +30,11 @@
             </p>
         </div>
 
+        @if (Model.WikipediaFirstPass is not null)
+        {
+            <partial name="_WikipediaFirstPass" model="Model.WikipediaFirstPass" />
+        }
+
         <!-- ── Review Form ──────────────────────────────────────────────────── -->
         <div class="cu-card mb-4">
             <div class="cu-card-header">

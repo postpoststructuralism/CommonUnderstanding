@@ -114,6 +114,11 @@
 
             <div class="node-content">@node.CanonicalText</div>
 
+            @if (ViewBag.RelatedPublicArguments is CommonUnderstanding.Services.Social.RelatedPublicArgumentsResult relatedArguments)
+            {
+                <partial name="_RelatedPublicArguments" model="relatedArguments" />
+            }
+
             <div class="meta-grid">
                 <div class="meta-item">
                     <div class="label">Status</div>

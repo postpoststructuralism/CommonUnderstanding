@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Nambara Radio</title><id>urn:pilot:radio</id><updated>2026-12-25T09:00:00Z</updated>
+  <entry><id>urn:pilot:lane</id><title>Luma Junction council proposes weekday bus lane trial</title><link rel="alternate" href="https://radio.example.org/lane"/><updated>2026-12-25T09:00:00Z</updated></entry>
+  <entry><id>urn:pilot:other</id><title>Bay Point council proposes weekday bus lane trial</title><link href="https://radio.example.org/bay"/><updated>2026-12-25T09:00:00Z</updated></entry>
+</feed>

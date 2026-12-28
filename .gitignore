@@ -102,6 +102,11 @@ launchSettings.json
 /.build/production-logs.zip
 /.build/production-publish
 /.build/request-source-logs.zip
+/.copilot-azure/
+# Keep the deployment plan; AZD environment state can contain local values.
+.azure/*
+!.azure/deployment-plan.md
+.azure/*/
 /.build/worldview-explicit-partial
 /.build/worldview-prevalence
 /.build/worldview-prevalence-ui

@@ -33,6 +33,7 @@ public class ConversationPersistenceService
         string userMessage,
         string agentResponse,
         string? agentInternalReflection = null,
+        ConversationTokenUsage? tokenUsage = null,
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
@@ -44,6 +45,9 @@ public class ConversationPersistenceService
             UserMessage = userMessage,
             AgentResponse = agentResponse,
             AgentInternalReflection = agentInternalReflection,
+            InputTokens = tokenUsage?.InputTokens,
+            OutputTokens = tokenUsage?.OutputTokens,
+            TotalTokens = tokenUsage?.TotalTokens,
             Timestamp = DateTimeOffset.UtcNow
         };
 
@@ -136,6 +140,36 @@ public class ConversationPersistenceService
             .Where(r => r.SessionId == sessionId &&
                 (userId != null ? r.UserId == userId : r.UserId == null))
             .CountAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Get token usage for the latest request, current session, and all-time scope.
+    /// </summary>
+    public async Task<ConversationTokenUsageSummary> GetTokenUsageSummaryAsync(
+        string? userId,
+        string sessionId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        var scopedRecords = db.ConversationRecords.Where(r =>
+            userId != null ? r.UserId == userId : r.UserId == null && r.SessionId == sessionId);
+        var latest = await scopedRecords
+            .Where(r => r.SessionId == sessionId)
+            .OrderByDescending(r => r.Timestamp)
+            .ThenByDescending(r => r.Id)
+            .Select(r => new { r.InputTokens, r.OutputTokens, r.TotalTokens })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var sessionRecords = scopedRecords.Where(r => r.SessionId == sessionId);
+        var sessionTokens = await sessionRecords.SumAsync(r => r.TotalTokens, cancellationToken);
+        var lifetimeTokens = await scopedRecords.SumAsync(r => r.TotalTokens, cancellationToken);
+        var hasSessionUsage = await sessionRecords.AnyAsync(r => r.TotalTokens != null, cancellationToken);
+        var hasLifetimeUsage = await scopedRecords.AnyAsync(r => r.TotalTokens != null, cancellationToken);
+
+        return new ConversationTokenUsageSummary(
+            new ConversationTokenUsage(latest?.InputTokens, latest?.OutputTokens, latest?.TotalTokens),
+            hasSessionUsage ? sessionTokens : null,
+            hasLifetimeUsage ? lifetimeTokens : null);
     }
 
     /// <summary>

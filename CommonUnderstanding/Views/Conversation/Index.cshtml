@@ -4,6 +4,17 @@
 }
 
 <div class="cu-conversation">
+    <details id="submittedMessagesPanel" class="cu-submitted-panel">
+        <summary>
+            <span>Submitted messages</span>
+            <span id="submittedMessageCount" class="cu-submitted-count">0</span>
+        </summary>
+        <nav aria-label="Submitted messages">
+            <ol id="submittedMessageList" class="cu-submitted-list"></ol>
+            <p id="submittedMessagesEmpty" class="cu-submitted-empty">Your submitted messages will appear here.</p>
+        </nav>
+    </details>
+
     <!-- Conversation thread (populated by JS; greeting card shown when empty) -->
     <div id="conversationThread" class="cu-conversation-thread" aria-live="polite">
         <!-- Agent greeting card — shown when no history exists -->
@@ -42,7 +53,7 @@
         </form>
         <p class="cu-conversation-hint">
             The agent listens carefully and responds thoughtfully.
-            Your conversation builds shared understanding.
+            Public empirical topics are checked against Wikipedia for source leads.
         </p>
     </div>
 </div>

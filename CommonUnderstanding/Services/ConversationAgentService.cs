@@ -2,6 +2,7 @@ using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.FeatureManagement;
 using CommonUnderstanding.Models;
+using CommonUnderstanding.Services.Provenance;
 
 namespace CommonUnderstanding.Services;
 
@@ -22,6 +23,7 @@ public class ConversationAgentService
     private readonly SemanticKernelService _kernelService;
     private readonly IFeatureManager _featureManager;
     private readonly ILogger<ConversationAgentService> _logger;
+    private readonly WikipediaFirstPassService _wikipedia;
 
     // Domain services for agent tools
     private readonly UnderstandingQueryService _queryService;
@@ -106,7 +108,8 @@ public class ConversationAgentService
             ArgumentDecompositionService decompositionService,
             BeliefAnalysisService beliefService,
             ConversationPersistenceService persistence,
-            JournalReflectionService journal)
+            JournalReflectionService journal,
+            WikipediaFirstPassService wikipedia)
     {
         _kernelService = kernelService;
         _featureManager = featureManager;
@@ -116,6 +119,7 @@ public class ConversationAgentService
             _beliefService = beliefService;
             _persistence = persistence;
             _journal = journal;
+            _wikipedia = wikipedia;
     }
 
     /// <summary>
@@ -128,7 +132,7 @@ public class ConversationAgentService
         /// <param name="sessionId">Session identifier for grouping turns.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The agent's text response.</returns>
-    public async Task<string> RespondAsync(
+    public async Task<ConversationAgentResponse> RespondAsync(
         string userMessage,
         IReadOnlyList<ConversationTurn> conversationHistory,
             string? userId = null,
@@ -171,10 +175,22 @@ public class ConversationAgentService
                             string.Join("\n", reflections.Select(entry => $"- {entry.Title}: {entry.Content}")));
                     }
                 }
-                catch (Exception ex)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to load scoped conversation reflections");
                 }
+            }
+
+            var (wikipedia, lookupUsage) = await _wikipedia.CheckAsync(kernel, userMessage, cancellationToken);
+            if (wikipedia.Claims.Count > 0 || wikipedia.Status == "unavailable")
+            {
+                history.AddSystemMessage(
+                    "A first-pass Wikipedia search ran on the current turn. Treat its results only as unverified " +
+                    "reference leads. Do not claim support, contradiction, or independent verification from them. " +
+                    "If an empirical claim has no useful lead, say it remains unchecked. Source results appear " +
+                    "below your reply; do not invent or repeat links. Lookup statuses in claim order: " +
+                    string.Join(", ", wikipedia.Claims.Select(claim => claim.Status).DefaultIfEmpty(wikipedia.Status)));
             }
 
             // Add the current user message
@@ -198,6 +214,11 @@ public class ConversationAgentService
 
             var response = await chat.GetChatMessageContentAsync(history, settings, kernel, cancellationToken);
                 var agentResponse = response.Content ?? "I'm not sure how to respond to that. Could you rephrase?";
+                var tokenUsage = ConversationTokenUsageReader.Read(response);
+                tokenUsage = WikipediaFirstPassService.AddUsage(tokenUsage, lookupUsage);
+
+                if (wikipedia.Claims.Count > 0 || wikipedia.Status == "unavailable")
+                    agentResponse += FormatWikipediaFirstPass(wikipedia);
 
                 // Persist the turn if we have a session ID
                 if (!string.IsNullOrWhiteSpace(sessionId))
@@ -206,25 +227,36 @@ public class ConversationAgentService
                     {
                         await _persistence.SaveTurnAsync(
                             userId, sessionId, userMessage, agentResponse,
-                            cancellationToken: cancellationToken);
+                            tokenUsage: tokenUsage, cancellationToken: cancellationToken);
 
                         // Periodically check if we should generate a journal reflection
                         await MaybeGenerateReflectionAsync(userId, sessionId, cancellationToken);
                     }
-                    catch (Exception ex)
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch (Exception ex)
                     {
                         _logger.LogWarning(ex, "Failed to persist conversation turn — continuing without persistence");
                     }
                 }
 
-                return agentResponse;
+                return new ConversationAgentResponse(agentResponse, tokenUsage, true);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch (Exception ex)
         {
             _logger.LogError(ex, "Agent response failed");
-            return "I'm having trouble thinking clearly right now. Could we pause and try again in a moment?";
+            return new ConversationAgentResponse(
+                "I'm having trouble thinking clearly right now. Could we pause and try again in a moment?",
+                new ConversationTokenUsage(null, null, null), false);
         }
     }
+
+    private static string FormatWikipediaFirstPass(WikipediaFirstPassResult result) =>
+        "\n\nWikipedia first pass: " + result.Summary + string.Concat(result.Claims.Select(claim =>
+            "\n- " + claim.Statement + " " + claim.Summary +
+            (claim.ComparisonSummary is { } comparison ? " " + comparison : "") + (claim.Article is { } article
+                ? " " + article.Url + string.Concat(article.References.Select(reference => "\n  " + article.ReferenceUrl(reference)))
+                : "")));
 
         /// <summary>
         /// Periodically generate a journal reflection after significant conversation milestones.
@@ -269,6 +301,7 @@ public class ConversationAgentService
                         turnCount, sessionId);
                 }
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to generate auto-reflection for session {SessionId}", sessionId);

@@ -14,16 +14,69 @@
     const form = document.getElementById('conversationForm');
     const input = document.getElementById('messageInput');
     const thread = document.getElementById('conversationThread');
+    const submittedPanel = document.getElementById('submittedMessagesPanel');
+    const submittedList = document.getElementById('submittedMessageList');
+    const submittedCount = document.getElementById('submittedMessageCount');
+    const submittedEmpty = document.getElementById('submittedMessagesEmpty');
     const sendBtn = form?.querySelector('.cu-send-btn');
     const journalToggleBtn = document.getElementById('journalToggleBtn');
     const journalCloseBtn = document.getElementById('journalCloseBtn');
     const journalPanel = document.getElementById('journalPanel');
     const journalEntries = document.getElementById('journalEntries');
 
+    const tokenUsageBtn = document.getElementById('tokenUsageBtn');
+    const tokenUsageDialog = document.getElementById('tokenUsageDialog');
+    const tokenUsageStatus = document.getElementById('tokenUsageStatus');
+    let usageRequest = 0;
+
+    async function refreshTokenUsage() {
+        if (!tokenUsageDialog) return;
+        const request = ++usageRequest;
+        tokenUsageStatus.textContent = 'Loading…';
+        const fields = ['lastRequestTokens', 'sessionTokens', 'lifetimeTokens'];
+        fields.forEach(id => { document.getElementById(id).textContent = '—'; });
+        try {
+            const response = await fetch('/api/conversation/token-usage', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Unable to load token usage');
+            const usage = await response.json();
+            if (request !== usageRequest) return;
+            const values = [usage.latestRequest?.totalTokens, usage.sessionTokens, usage.lifetimeTokens];
+            fields.forEach((id, index) => {
+                document.getElementById(id).textContent = values[index] == null
+                    ? 'Not available' : values[index].toLocaleString();
+            });
+            tokenUsageStatus.textContent = '';
+        } catch (error) {
+            if (request !== usageRequest) return;
+            tokenUsageStatus.textContent = 'Unable to load token usage. Close and reopen to retry.';
+        }
+    }
+
+    if (tokenUsageBtn && tokenUsageDialog) {
+        tokenUsageBtn.addEventListener('click', function () {
+            if (!tokenUsageDialog.open) tokenUsageDialog.showModal();
+            refreshTokenUsage();
+        });
+        document.getElementById('tokenUsageCloseBtn').addEventListener('click', function () {
+            tokenUsageDialog.close();
+        });
+        tokenUsageDialog.addEventListener('close', function () { tokenUsageBtn.focus(); });
+    }
+
     if (!form || !input || !thread) return;
 
     let isSending = false;
     let sessionId = null;
+    let submittedMessageNumber = 0;
+    let highlightedMessageTimer = null;
+
+    thread.addEventListener('scroll', function () {
+        thread.classList.toggle('cu-thread--browsing', !isAtLatest());
+    }, { passive: true });
+
+    submittedPanel?.addEventListener('toggle', function () {
+        if (submittedPanel.open) scrollToLatest(false);
+    });
 
     // ── Load conversation history on page load ────────────────────────
     loadHistory();
@@ -63,8 +116,7 @@
         isSending = true;
         sendBtn.disabled = true;
 
-        // Render user message immediately
-        appendMessage('user', message);
+        const userMessage = appendMessage('user', message);
         input.value = '';
         input.style.height = 'auto';
 
@@ -93,7 +145,9 @@
 
             const data = await resp.json();
             if (data.sessionId) sessionId = data.sessionId;
+            addSubmittedMessage(message, userMessage);
             appendMessage('agent', data.response);
+            if (tokenUsageDialog?.open) refreshTokenUsage();
 
         } catch (err) {
             removeTyping(typingId);
@@ -133,9 +187,11 @@
 
             // Render all historical turns
             for (const record of records) {
-                appendMessage('user', record.userMessage, new Date(record.timestamp));
+                const userMessage = appendMessage('user', record.userMessage, new Date(record.timestamp));
+                addSubmittedMessage(record.userMessage, userMessage);
                 appendMessage('agent', record.agentResponse, new Date(record.timestamp));
             }
+            scrollToLatest(false);
         } catch (err) {
             console.error('Failed to load conversation history:', err);
         }
@@ -222,6 +278,7 @@
     function appendMessage(role, text, timestamp) {
         const isUser = role === 'user';
         const time = timestamp || new Date();
+        const shouldFollow = isAtLatest();
         const el = document.createElement('div');
         el.className = 'cu-message cu-message--' + role;
         el.innerHTML =
@@ -229,14 +286,87 @@
                 (isUser ? '<i class="bi bi-person-fill"></i>' : '<i class="bi bi-robot"></i>') +
             '</div>' +
             '<div>' +
-                '<div class="cu-message-bubble">' + escapeHtml(text) + '</div>' +
+                '<div class="cu-message-bubble"></div>' +
                 '<div class="cu-message-time">' + formatTime(time) + '</div>' +
             '</div>';
+        const bubble = el.querySelector('.cu-message-bubble');
+        const sourceBreak = isUser ? -1 : text.lastIndexOf('\n\nWikipedia first pass: ');
+        if (sourceBreak === -1) {
+            bubble.textContent = text;
+        } else {
+            bubble.textContent = text.slice(0, sourceBreak);
+            const urls = /https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+(?:#[\w.%~-]+)?/g;
+            const sources = text.slice(sourceBreak);
+            let previous = 0;
+            for (const match of sources.matchAll(urls)) {
+                bubble.append(document.createTextNode(sources.slice(previous, match.index)));
+                const link = document.createElement('a');
+                link.href = match[0];
+                link.textContent = match[0].includes('#') ? 'Reference' : 'Wikipedia revision';
+                bubble.append(link);
+                previous = match.index + match[0].length;
+            }
+            bubble.append(document.createTextNode(sources.slice(previous)));
+        }
+        if (isUser) {
+            submittedMessageNumber += 1;
+            el.id = 'conversation-message-' + submittedMessageNumber;
+        }
         thread.appendChild(el);
-        thread.scrollTop = thread.scrollHeight;
+        if (shouldFollow || isUser || isSending) scrollToLatest(isUser);
+        return el;
+    }
+
+    function addSubmittedMessage(text, messageElement) {
+        if (!submittedList || !submittedCount) return;
+
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cu-submitted-message';
+        button.textContent = text;
+        button.setAttribute('aria-label', 'Go to submitted message: ' + text);
+        button.addEventListener('click', function () {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            messageElement.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+            thread.classList.add('cu-thread--browsing');
+            messageElement.classList.remove('cu-message--highlighted');
+            void messageElement.offsetWidth;
+            messageElement.classList.add('cu-message--highlighted');
+            window.clearTimeout(highlightedMessageTimer);
+            highlightedMessageTimer = window.setTimeout(function () {
+                messageElement.classList.remove('cu-message--highlighted');
+            }, 1100);
+        });
+        item.appendChild(button);
+        submittedList.appendChild(item);
+        if (submittedCount) submittedCount.textContent = String(submittedList.children.length);
+        if (submittedEmpty) submittedEmpty.hidden = true;
+    }
+
+    function isAtLatest() {
+        return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 48;
+    }
+
+    function scrollToLatest(animate) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        thread.scrollTo({
+            top: thread.scrollHeight,
+            behavior: animate && !reduceMotion ? 'smooth' : 'auto'
+        });
+        thread.classList.remove('cu-thread--browsing');
+        if (!animate) return;
+
+        thread.classList.remove('cu-thread--rolling');
+        void thread.offsetWidth;
+        thread.classList.add('cu-thread--rolling');
+        window.setTimeout(function () {
+            thread.classList.remove('cu-thread--rolling');
+        }, reduceMotion ? 1 : 480);
     }
 
     function showTyping() {
+        const shouldFollow = isAtLatest();
         const id = 'typing-' + Date.now();
         const el = document.createElement('div');
         el.id = id;
@@ -247,7 +377,7 @@
                 '<div class="cu-typing-indicator"><span></span><span></span><span></span></div>' +
             '</div>';
         thread.appendChild(el);
-        thread.scrollTop = thread.scrollHeight;
+        if (shouldFollow || isSending) scrollToLatest(false);
         return id;
     }
 

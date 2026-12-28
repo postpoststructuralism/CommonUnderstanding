@@ -1,0 +1,182 @@
+@model CommonUnderstanding.Services.News.WorldEventCard
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Title;
+    var reviewed = Model.Mode == "reviewed" || (Model.Mode is null &&
+        (!string.IsNullOrWhiteSpace(Model.ReviewedSummary) || !string.IsNullOrWhiteSpace(Model.ReviewedAiSummary) ||
+        !string.IsNullOrWhiteSpace(Model.ReviewedQuestion) || Model.Propositions is { Count: > 0 }));
+    var propositions = reviewed ? Model.Propositions : null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/world-events.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/world-events.js" asp-append-version="true" defer></script>
+}
+
+<div class="world-events we-story">
+    <p class="we-back"><a asp-action="Index">&larr; Back to World Events</a></p>
+    <article aria-labelledby="we-title">
+        <header class="we-masthead">
+            <p class="we-kicker">The Understanding Feed</p>
+            <div class="we-meta">
+                <span class="we-badge @(reviewed ? "we-badge-reviewed" : "")">@(reviewed ? "Reviewed analysis" : "Linked coverage")</span>
+                @if (Model.PublishedAt is DateTimeOffset publishedAt)
+                {
+                    <span>Published <time datetime="@publishedAt.ToString("O", CultureInfo.InvariantCulture)">@publishedAt.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</time></span>
+                }
+            </div>
+            <h1 id="we-title" dir="auto">@Model.Title</h1>
+        </header>
+
+        <div class="we-story-grid">
+            @if (reviewed)
+            {
+                <section class="we-panel" aria-labelledby="we-happened">
+                    <h2 id="we-happened">What happened</h2>
+                    <p dir="auto">@(Model.ReviewedSummary ?? "See the original reporting for details.")</p>
+                </section>
+            }
+            else
+            {
+                <section class="we-panel" aria-labelledby="we-original">
+                    <h2 id="we-original">Read the report</h2>
+                    <p>This link is from the publisher’s news feed. No reviewed analysis or graph connections are available yet.</p>
+                    <a href="@Model.Sources[0].Url" rel="noreferrer">Read at @Model.Sources[0].Outlet</a>
+                </section>
+            }
+            <section class="we-panel we-sources" aria-labelledby="we-sources">
+                <h2 id="we-sources">Sources</h2>
+                <ol>
+                    @for (var i = 0; i < Model.Sources.Count; i++)
+                    {
+                        var source = Model.Sources[i];
+                        <li id="we-source-@(i + 1)">
+                            <p class="we-byline" dir="auto">@source.Outlet</p>
+                            <a href="@source.Url" rel="noreferrer" dir="auto">@source.Headline</a>
+                            <p class="we-credit"><bdi>@source.Credit</bdi> · <a href="@source.LicenseUrl" rel="noreferrer" aria-label="Reuse terms for @source.Outlet">Reuse terms</a></p>
+                        </li>
+                    }
+                </ol>
+            </section>
+            @if (reviewed)
+            {
+            <section class="we-panel" aria-labelledby="we-ai">
+                <h2 id="we-ai">AI summary</h2>
+                <p dir="auto">@(reviewed && !string.IsNullOrWhiteSpace(Model.ReviewedAiSummary)
+                    ? Model.ReviewedAiSummary : "No reviewed AI summary yet.")</p>
+            </section>
+            <section class="we-panel" aria-labelledby="we-breakdown">
+                <h2 id="we-breakdown">Logical breakdown</h2>
+                @if (propositions is { Count: > 0 })
+                {
+                    <ol class="we-propositions">
+                        @for (var i = 0; i < propositions.Count; i++)
+                        {
+                            var proposition = propositions[i];
+                            <li>
+                                <p><strong>@proposition.Kind</strong>: <span id="we-proposition-@(i + 1)" dir="auto">@proposition.Text</span></p>
+                                <p class="we-credit">
+                                    <a href="#we-source-@proposition.SourceIndex">Source @proposition.SourceIndex</a>
+                                    @if (proposition.DependsOn is { Count: > 0 } dependencies)
+                                    {
+                                        <span> · Depends on propositions @string.Join(", ", dependencies).</span>
+                                    }
+                                </p>
+                            </li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    <p>No reviewed propositions yet.</p>
+                }
+            </section>
+            <section class="we-panel" aria-labelledby="we-collective">
+                <h2 id="we-collective">Collective understanding</h2>
+                @if (propositions?.Any(p => p.GraphNodeId.HasValue) == true)
+                {
+                    <p>These links show where propositions connect to the graph, not whether people agree with them.</p>
+                    <ul>
+                        @for (var i = 0; i < propositions.Count; i++)
+                        {
+                            var proposition = propositions[i];
+                            if (proposition.GraphNodeId is int nodeId)
+                            {
+                                <li><a asp-controller="UnderstandingGraph" asp-action="Node" asp-route-id="@nodeId">Proposition @(i + 1): view graph connection</a> — @proposition.MappingReason</li>
+                            }
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>No verified graph links yet. This does not imply disagreement.</p>
+                }
+                <p><a asp-controller="UnderstandingGraph" asp-action="Index">Explore the collective graph</a></p>
+            </section>
+            }
+            @if (reviewed && !string.IsNullOrWhiteSpace(Model.ReviewedQuestion))
+            {
+                <section class="we-panel" aria-labelledby="we-question">
+                    <h2 id="we-question">Open question</h2>
+                    <p dir="auto">@Model.ReviewedQuestion</p>
+                </section>
+            }
+        </div>
+
+        @if (propositions is { Count: > 0 })
+        {
+            <section class="we-panel we-reflection" data-reflection aria-labelledby="we-reflection" hidden>
+                <h2 id="we-reflection">Private reflection</h2>
+                <p id="we-reflection-help">Compare your view with one proposition. Confirmation stays in this tab. Only “Save to my private map” sends your position and notes to your account. Your notes are not published or sent to Luna.</p>
+                <a asp-action="Mine">My private perspectives</a>
+                <form asp-action="Save" asp-route-id="@Model.StoryId" method="post" data-map-form>
+                <input type="hidden" name="revision" value="@CommonUnderstanding.Services.News.PersonalEventMap.Revision(Model)" />
+                <input type="hidden" name="number" data-map-number />
+                <label for="we-choice">Proposition to compare</label>
+                <select id="we-choice" data-reflection-choice aria-describedby="we-reflection-help" autocomplete="off">
+                    <option value="">Choose a proposition</option>
+                    @for (var i = 0; i < propositions.Count; i++)
+                    {
+                        var text = propositions[i].Text;
+                        var preview = new StringInfo(text);
+                        var label = preview.LengthInTextElements > 80 ? preview.SubstringByTextElements(0, 80) + "…" : text;
+                        <option value="we-proposition-@(i + 1)" dir="auto">@(i + 1). @label</option>
+                    }
+                </select>
+                <div data-reflection-comparison hidden>
+                    <blockquote data-reflection-proposition dir="auto"></blockquote>
+                    <label for="we-confirmation">Your position on this proposition</label>
+                    <select id="we-confirmation" name="stance" data-reflection-position autocomplete="off">
+                        <option value="">Choose your position</option>
+                        <option value="agree">Agree</option>
+                        <option value="qualified">Agree with conditions</option>
+                        <option value="disagree">Disagree</option>
+                        <option value="unknown">Unsure or not enough information</option>
+                        <option value="not-applicable">Not applicable</option>
+                    </select>
+                    <p class="we-credit">Being unsure is not the same as disagreeing.</p>
+                    <div class="we-reflection-fields">
+                        <div>
+                            <label for="we-condition">Condition <span>(optional)</span></label>
+                            <textarea id="we-condition" name="condition" maxlength="1500" data-reflection-note rows="3" dir="auto" autocomplete="off" placeholder="What would your position depend on?"></textarea>
+                        </div>
+                        <div>
+                            <label for="we-bridge">Possible bridge <span>(optional)</span></label>
+                            <textarea id="we-bridge" name="bridge" maxlength="1500" data-reflection-note rows="3" dir="auto" autocomplete="off" placeholder="What common ground or evidence could help?"></textarea>
+                        </div>
+                    </div>
+                    <div class="we-actions">
+                        <button type="button" class="we-primary" data-reflection-confirm disabled>Confirm on this page</button>
+                        <button type="button" data-reflection-reset>Reset reflection</button>
+                    </div>
+                </div>
+                <p class="we-reflection-status" data-reflection-status role="status"></p>
+                <button class="we-primary" type="submit" data-map-save disabled>Save to my private map</button>
+                </form>
+            </section>
+        }
+    </article>
+</div>

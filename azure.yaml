@@ -1,0 +1,20 @@
+name: common-understanding-live
+metadata:
+  template: common-understanding-live
+
+infra:
+  provider: bicep
+  module: consolidation
+
+services:
+  web:
+    project: ./CommonUnderstanding
+    language: dotnet
+    host: appservice
+    resourceName: ${EXISTING_APP_NAME}
+    resourceGroup: ${EXISTING_APP_RESOURCE_GROUP}
+    hooks:
+      postdeploy:
+        windows:
+          shell: pwsh
+          run: ./infra/scripts/ConfigureExistingAppSearch.ps1

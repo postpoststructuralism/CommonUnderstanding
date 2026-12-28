@@ -34,10 +34,21 @@
             <span class="cu-conversation-title">A Common Understanding</span>
         </div>
         <div class="cu-conversation-header-right">
+            @if (User.Identity?.IsAuthenticated == true && Configuration.GetValue<bool>("WorldEvents:Enabled"))
+            {
+                <a asp-controller="WorldEvents" asp-action="Index" class="cu-btn-ghost" title="World Events" aria-label="World Events">
+                    <i class="bi bi-globe2" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline ms-1">World Events</span>
+                </a>
+            }
             <a asp-controller="Home" asp-action="Index" class="cu-btn-ghost" title="Explore the interactive understanding map" target="_blank" rel="noopener">
                 <i class="bi bi-diagram-3"></i>
                 <span class="d-none d-sm-inline ms-1">Live Map</span>
             </a>
+            <button id="tokenUsageBtn" type="button" class="cu-btn-ghost" title="Token usage" aria-label="Show token usage" aria-haspopup="dialog" aria-controls="tokenUsageDialog">
+                <i class="bi bi-speedometer2"></i>
+                <span class="d-none d-sm-inline ms-1">Tokens</span>
+            </button>
             <button id="journalToggleBtn" class="cu-btn-ghost" title="Journal" aria-label="Toggle journal panel">
                 <i class="bi bi-journal-text"></i>
                 <span class="d-none d-sm-inline ms-1">Journal</span>
@@ -62,6 +73,20 @@
             }
         </div>
     </header>
+
+    <dialog id="tokenUsageDialog" class="cu-token-dialog" aria-labelledby="tokenUsageTitle">
+        <div class="cu-token-dialog-header">
+            <h2 id="tokenUsageTitle">Token usage</h2>
+            <button id="tokenUsageCloseBtn" type="button" class="cu-btn-ghost" aria-label="Close token usage"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <p id="tokenUsageStatus" role="status" aria-live="polite"></p>
+        <dl class="cu-token-totals">
+            <div><dt>Last turn</dt><dd id="lastRequestTokens">Not available</dd></div>
+            <div><dt>This session</dt><dd id="sessionTokens">Not available</dd></div>
+            <div><dt>All time</dt><dd id="lifetimeTokens">Not available</dd></div>
+        </dl>
+        <p class="cu-token-note">Recorded conversation tokens (input + output), including the Wikipedia first pass when usage is available for the full turn. All time covers your account; for guests it covers this session.</p>
+    </dialog>
 
     <!-- Main conversation area -->
     <div class="cu-conversation-shell-body">

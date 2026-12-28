@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Nambara Local</title><link>https://local.example.org/</link><description>Fictional pilot only</description>
+  <item><guid isPermaLink="false">lane</guid><title>Luma Junction council proposes weekday bus lane trial</title><link>https://local.example.org/bus</link><pubDate>Fri, 25 Dec 2026 08:00:00 GMT</pubDate></item>
+  <item><guid isPermaLink="false">market</guid><title>Luma Junction council proposes weekday market hours</title><link>https://local.example.org/market</link><pubDate>Fri, 25 Dec 2026 08:00:00 GMT</pubDate></item>
+</channel></rss>

@@ -1,3 +1,4 @@
+using CommonUnderstanding.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 
@@ -20,6 +21,7 @@ public class ConversationController : Controller
     /// The main conversation view. This replaces Home/Index as the default landing page
     /// when the ConversationShell feature flag is enabled.
     /// </summary>
+    [RenderAsGuestWhileSqlResumes]
     public async Task<IActionResult> Index()
     {
         ViewBag.IsGraphEnabled = await _featureManager.IsEnabledAsync("UnderstandingGraph");

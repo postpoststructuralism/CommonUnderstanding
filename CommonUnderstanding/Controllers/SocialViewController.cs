@@ -91,7 +91,8 @@ public class SocialViewController : Controller
     }
 
     // GET /Social/Detail/{id}
-    public async Task<IActionResult> Detail(Guid id, int? mapNodeId = null, CancellationToken ct = default)
+    public async Task<IActionResult> Detail(Guid id, [FromServices] RelatedPublicArgumentsService relatedArguments,
+        int? mapNodeId = null, CancellationToken ct = default)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -133,6 +134,9 @@ public class SocialViewController : Controller
                     UpdatedAt = shell.UpdatedAt
                 };
             }
+
+            if (mapNodeText is not null)
+                ViewBag.RelatedPublicArguments = await relatedArguments.FindAsync(mapNodeText, id, ct);
         }
 
         ViewData["Title"] = shell.PropositionText;
