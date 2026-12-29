@@ -1,4 +1,4 @@
-@model CommonUnderstanding.Services.News.WorldEventsEdition
+@model CommonUnderstanding.Services.News.WorldEventsListing
 @inject IConfiguration Configuration
 @using System.Globalization
 @{
@@ -21,8 +21,13 @@
         <div class="we-meta">
             @if (Model is not null)
             {
-                <span>Edition updated <time datetime="@Model.GeneratedAt.ToString("O", CultureInfo.InvariantCulture)">@Model.GeneratedAt.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time></span>
+                <span>Edition refreshed <time datetime="@Model.GeneratedAt.ToString("O", CultureInfo.InvariantCulture)">@Model.GeneratedAt.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time></span>
+                @if (Model.LatestPublishedAt is DateTimeOffset latestPublishedAt)
+                {
+                    <span>Latest dated story <time datetime="@latestPublishedAt.ToString("O", CultureInfo.InvariantCulture)">@latestPublishedAt.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time></span>
+                }
             }
+            <a asp-action="Briefing">Read the world briefing</a>
             <a asp-action="Mine">My private perspectives</a>
             <a asp-controller="UnderstandingGraph" asp-action="Index">Explore the collective graph</a>
             @if (CommonUnderstanding.Controllers.WorldEventsController.CanMonitor(Configuration, User))
@@ -30,33 +35,74 @@
                 <a asp-action="Monitor">Monitor collection and review</a>
             }
         </div>
+        <details class="we-source-directory">
+            <summary>Browse news sources</summary>
+            <p>Browse the publisher sites and searches directly, outside this edition.</p>
+            <ul class="we-meta">
+                <li><a href="https://www.aljazeera.com/">Al Jazeera English</a></li>
+                <li><a href="https://www.bbc.com/news/world">BBC News World</a></li>
+                <li><a href="https://www.theguardian.com/world">The Guardian</a></li>
+                <li><a href="https://www.cbc.ca/news">CBC News</a></li>
+                <li><a href="https://www.dw.com/en/top-stories/s-9097">DW English</a></li>
+                <li><a href="https://www.france24.com/en/">France 24 English</a></li>
+                <li><a href="https://news.google.com/search?q=site%3Areuters.com&amp;hl=en-US&amp;gl=US&amp;ceid=US%3Aen">Reuters via Google News</a></li>
+                <li><a href="https://news.google.com/search?q=site%3Aapnews.com&amp;hl=en-US&amp;gl=US&amp;ceid=US%3Aen">AP via Google News</a></li>
+            </ul>
+        </details>
     </header>
     @if (Model is null)
     {
         <p role="status">The news edition is temporarily unavailable.</p>
     }
-    else if (Model.Events.Count == 0)
+    else if (Model.Total == 0)
     {
         <p class="we-empty">No approved stories are available yet.</p>
     }
     else
     {
-        <div class="we-toolbar" data-edition-search hidden>
-            <div class="we-search" role="search" aria-label="World Events edition">
-                <label for="we-search">Search this edition</label>
-                <input id="we-search" data-search-input type="search" placeholder="Story or publisher" autocomplete="off" />
+        <p class="we-meta">Past 24 hours: @Model.Recent published stories · @Model.Indexed newly indexed links.</p>
+        @if (Model.Indexed > 0)
+        {
+            <p class="we-meta">Indexed links open the publisher directly. Their labels come from web addresses, not verified headlines. Index time is not publication time.</p>
+        }
+        <form class="we-toolbar" asp-action="Articles" method="get" role="search" aria-label="World Events edition">
+            <div class="we-search">
+                <label for="we-search">Search all stories in this edition</label>
+                <input id="we-search" name="q" value="@Model.Query" maxlength="200" type="search" placeholder="Story or publisher" />
             </div>
-            <p data-search-status role="status"></p>
-        </div>
-        <p class="we-empty" data-search-empty hidden>No matching stories. Try a different search.</p>
+            <button type="submit">Search</button>
+            @if (Model.Query.Length > 0)
+            {
+                <a asp-action="Articles">Clear search</a>
+            }
+        </form>
+        @if (Model.Matches == 0)
+        {
+            <p class="we-empty">No matching stories. Try a different search.</p>
+        }
+        else
+        {
+            <p class="we-meta">Page @Model.Page of @Model.Pages · @Model.Matches @(Model.Matches == 1 ? "story" : "stories")</p>
+        }
         <ul class="we-edition">
             @foreach (var story in Model.Events)
             {
+                if (story.Mode == "indexed" && story.IndexedAt is DateTimeOffset indexedAt)
+                {
+                    <li class="we-card">
+                        <div class="we-meta">
+                            <span class="we-badge">Indexed link</span>
+                            <time datetime="@indexedAt.ToString("O", CultureInfo.InvariantCulture)">@indexedAt.UtcDateTime.ToString("d MMM, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time>
+                        </div>
+                        <h2><a href="@story.Sources[0].Url" rel="noreferrer">Open indexed page at @story.Sources[0].Outlet</a></h2>
+                        <p class="we-byline">Found by GDELT. The indexed URL does not provide a verified headline.</p>
+                    </li>
+                    continue;
+                }
                 var reviewed = story.Mode == "reviewed" || (story.Mode is null &&
                     (!string.IsNullOrWhiteSpace(story.ReviewedSummary) || !string.IsNullOrWhiteSpace(story.ReviewedAiSummary) ||
                     !string.IsNullOrWhiteSpace(story.ReviewedQuestion) || story.Propositions is { Count: > 0 }));
-                var headlines = string.Join(" ", story.Sources.Select(source => source.Headline));
-                <li class="we-card" data-edition-card data-headlines="@headlines">
+                <li class="we-card">
                     <div class="we-meta">
                         <span class="we-badge @(reviewed ? "we-badge-reviewed" : "")">@(reviewed ? "Reviewed analysis" : "Linked coverage")</span>
                         @if (story.PublishedAt is DateTimeOffset publishedAt)
@@ -73,5 +119,18 @@
                 </li>
             }
         </ul>
+        @if (Model.Pages > 1)
+        {
+            <nav class="we-actions" aria-label="World Events pages">
+                @if (Model.Page > 1)
+                {
+                    <a asp-action="Articles" asp-route-p="@(Model.Page - 1)" asp-route-q="@Model.Query" rel="prev">Previous page</a>
+                }
+                @if (Model.Page < Model.Pages)
+                {
+                    <a asp-action="Articles" asp-route-p="@(Model.Page + 1)" asp-route-q="@Model.Query" rel="next">Next page</a>
+                }
+            </nav>
+        }
     }
 </div>

@@ -1,34 +1,10 @@
 (() => {
-    const normalize = (value) => value.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').toLowerCase();
-
     const edition = document.querySelector('[data-world-events-edition]');
-    const toolbar = edition?.querySelector('[data-edition-search]');
-    if (toolbar) {
-        const input = toolbar.querySelector('[data-search-input]');
-        const status = toolbar.querySelector('[data-search-status]');
-        const empty = edition.querySelector('[data-search-empty]');
-        const cards = Array.from(edition.querySelectorAll('[data-edition-card]'), (card) => ({
-            card,
-            text: normalize(`${card.textContent} ${card.dataset.headlines}`)
-        }));
-
-        const filter = () => {
-            const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
-            let count = 0;
-            for (const { card, text } of cards) {
-                card.hidden = !terms.every((term) => text.includes(term));
-                if (!card.hidden) count++;
-            }
-            status.textContent = `${count} ${count === 1 ? 'story' : 'stories'}`;
-            empty.hidden = count !== 0;
-        };
-
-        input.addEventListener('input', filter);
-        window.addEventListener('pageshow', filter);
-        filter();
-        toolbar.hidden = false;
+    if (edition) {
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) window.location.reload();
+        });
     }
-
     const reflection = document.querySelector('[data-reflection]');
     if (reflection) {
         const choice = reflection.querySelector('[data-reflection-choice]');

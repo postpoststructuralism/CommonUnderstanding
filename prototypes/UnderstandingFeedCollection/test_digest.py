@@ -19,6 +19,17 @@ def manifest(text):
 
 
 class DigestTests(unittest.TestCase):
+    def test_private_checks_only_use_current_substantive_event_members_and_never_copy_passages(self):
+        claim = 'The council published the final schedule.'
+        reports = [dict(revisionKey=key, sourceId=key, published='2026-12-28', scope=scope,
+                        observations=[dict(kind='claim' if key == 'a' else 'observation', text=claim)])
+                   for key, scope in [('a', 'excerpt'), ('b', 'excerpt'), ('c', 'headline'), ('d', 'excerpt')]]
+        excerpts = {key: (claim + ' Private context.', '', '') for key in 'bcd'}
+        checks = digest.review_checks(reports, {'event': ['a', 'b', 'c']}, excerpts)
+        self.assertEqual([match['revisionKey'] for match in checks[0]['passageMatches']], ['b'])
+        self.assertNotIn('Private context', json.dumps(checks))
+        self.assertEqual(digest.review_checks(reports, {}, excerpts)[0]['nextCheck'], 'locate-source-passage')
+
     def test_event_suggestions_require_specific_overlap_and_keep_review_separate(self):
         now = datetime(2026, 12, 26, tzinfo=UTC)
         first = dict(revisionKey='first', sourceId='a', published=now.isoformat(), scope='excerpt',

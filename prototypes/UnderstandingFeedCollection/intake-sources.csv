@@ -1,0 +1,51 @@
+id,publisher,kind,provider,domain,url,policy
+cbc-canada,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-canada,measure
+cbc-ottawa,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-canada-ottawa,measure
+cbc-indigenous,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-Indigenous,measure
+cbc-world,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-world,measure
+cbc-north,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-canada-north,measure
+cbc-bc,CBC News,direct,,cbc.ca,https://www.cbc.ca/webfeed/rss/rss-canada-britishcolumbia,measure
+global-top,Global News,direct,,globalnews.ca,https://globalnews.ca/feed/,measure
+global-canada,Global News,direct,,globalnews.ca,https://globalnews.ca/canada/feed/,measure
+global-ottawa,Global News,direct,,globalnews.ca,https://globalnews.ca/ottawa/feed/,measure
+global-world,Global News,direct,,globalnews.ca,https://globalnews.ca/world/feed/,measure
+global-politics,Global News,direct,,globalnews.ca,https://globalnews.ca/politics/feed/,measure
+global-bc,Global News,direct,,globalnews.ca,https://globalnews.ca/bc/feed/,measure
+global-halifax,Global News,direct,,globalnews.ca,https://globalnews.ca/halifax/feed/,measure
+aptn,APTN News,direct,,aptnnews.ca,https://www.aptnnews.ca/feed/,measure
+aptn-discovery,APTN News,discovery,GDELT,aptnnews.ca,https://api.gdeltproject.org/api/v2/doc/doc?query=domain%3Aaptnnews.ca&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+nunatsiaq,Nunatsiaq News,discovery,GDELT,nunatsiaq.com,https://api.gdeltproject.org/api/v2/doc/doc?query=domain%3Anunatsiaq.com&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+narwhal,The Narwhal,discovery,GDELT,thenarwhal.ca,https://api.gdeltproject.org/api/v2/doc/doc?query=domain%3Athenarwhal.ca&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+canada-national,Government of Canada,primary,,canada.ca,https://api.io.canada.ca/io-server/gc/news/en/v2?sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=National%20News,prototype
+canada-ontario,Government of Canada,primary,,canada.ca,https://api.io.canada.ca/io-server/gc/news/en/v2?location=on35&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=Ontario,prototype
+canada-indigenous,Government of Canada,primary,,canada.ca,https://api.io.canada.ca/io-server/gc/news/en/v2?audience=aboriginalpeoples&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=Indigenous,prototype
+canada-cbsa,Government of Canada,primary,,canada.ca,https://api.io.canada.ca/io-server/gc/news/en/v2?dept=canadaborderservicesagency&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Canada%20Border%20Services%20Agency,prototype
+canada-agriculture,Government of Canada,primary,,canada.ca,https://api.io.canada.ca/io-server/gc/news/en/v2?dept=agricultureagrifood&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Agriculture%20and%20Agri-Food%20Canada,prototype
+al-jazeera,Al Jazeera English,direct,,aljazeera.com,https://www.aljazeera.com/xml/rss/all.xml,restricted
+bbc-top,BBC News,direct,,bbc.co.uk,https://feeds.bbci.co.uk/news/rss.xml,measure
+bbc-world,BBC News,direct,,bbc.co.uk,https://feeds.bbci.co.uk/news/world/rss.xml,measure
+guardian-world,The Guardian,direct,,theguardian.com,https://www.theguardian.com/world/rss,restricted
+dw-top,DW,direct,,dw.com,https://rss.dw.com/rdf/rss-en-top,measure
+france24,France 24 English,direct,,france24.com,https://www.france24.com/en/rss,measure
+cna-latest,CNA,direct,,channelnewsasia.com,https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml,restricted
+cna-asia,CNA,direct,,channelnewsasia.com,https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511,restricted
+cna-world,CNA,direct,,channelnewsasia.com,https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311,restricted
+cna-business,CNA,direct,,channelnewsasia.com,https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6936,restricted
+abc-au,ABC News Australia,direct,,abc.net.au,https://www.abc.net.au/news/feed/51120/rss.xml,measure
+npr-top,NPR,direct,,npr.org,https://feeds.npr.org/1001/rss.xml,measure
+nyt-world,The New York Times,direct,,nytimes.com,https://rss.nytimes.com/services/xml/rss/nyt/World.xml,measure
+nyt-us,The New York Times,direct,,nytimes.com,https://rss.nytimes.com/services/xml/rss/nyt/US.xml,measure
+nyt-business,The New York Times,direct,,nytimes.com,https://rss.nytimes.com/services/xml/rss/nyt/Business.xml,measure
+sky-world,Sky News,direct,,sky.com,https://feeds.skynews.com/feeds/rss/world.xml,measure
+nbc-top,NBC News,direct,,nbcnews.com,https://feeds.nbcnews.com/nbcnews/public/news,measure
+independent-world,The Independent,direct,,independent.co.uk,https://www.independent.co.uk/news/world/rss,measure
+latimes-world,Los Angeles Times,direct,,latimes.com,https://www.latimes.com/world-nation/rss2.0.xml,measure
+google-reuters,Reuters,discovery,Google News,reuters.com,https://news.google.com/rss/search?q=site%3Areuters.com+when%3A7d&hl=en-CA&gl=CA&ceid=CA%3Aen,measure
+google-ap,Associated Press,discovery,Google News,apnews.com,https://news.google.com/rss/search?q=site%3Aapnews.com+when%3A7d&hl=en-CA&gl=CA&ceid=CA%3Aen,measure
+google-afp,,discovery,Google News,,https://news.google.com/rss/search?q=%22Agence+France-Presse%22+when%3A7d&hl=en-CA&gl=CA&ceid=CA%3Aen,measure
+google-canada,,discovery,Google News,,https://news.google.com/rss/search?q=Canada+when%3A7d&hl=en-CA&gl=CA&ceid=CA%3Aen,measure
+gdelt-reuters,Reuters,discovery,GDELT,reuters.com,https://api.gdeltproject.org/api/v2/doc/doc?query=domain%3Areuters.com&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+gdelt-ap,Associated Press,discovery,GDELT,apnews.com,https://api.gdeltproject.org/api/v2/doc/doc?query=domain%3Aapnews.com&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+gdelt-canada,,discovery,GDELT,,https://api.gdeltproject.org/api/v2/doc/doc?query=Canada&mode=ArtList&format=json&maxrecords=25&timespan=7d,measure
+newsapi,,discovery,NewsAPI.org,,,optional
+event-registry,,discovery,NewsAPI.ai,,,optional

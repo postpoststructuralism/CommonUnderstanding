@@ -37,6 +37,16 @@ class CollectionTests(unittest.TestCase):
         self.assertFalse(collector.catalog(ROOT / 'fixtures' / 'catalog.csv', True))
         self.assertFalse(collector.catalog(ROOT / 'candidates.csv', False))
 
+    def test_external_news_sources_are_registered_but_not_queued(self):
+        roster = ROOT / 'owner-seed.csv'
+        with roster.open(encoding='utf-8', newline='') as stream:
+            registered = {row['id']: row for row in csv.DictReader(stream)}
+        ids = {'al-jazeera-english', 'bbc-world', 'guardian-world', 'cbc', 'dw', 'france24',
+               'google-news-reuters', 'google-news-ap'}
+        self.assertTrue(ids <= registered.keys())
+        self.assertFalse(ids & collector.catalog(roster, live=True).keys())
+        self.assertFalse(ids & collector.catalog(roster, live=False).keys())
+
     def test_brazil_feed_ingests_articles_without_attachment_entries(self):
         from unittest.mock import patch
 

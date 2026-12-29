@@ -164,6 +164,33 @@ def synthesize(observations, membership):
     return events
 
 
+def review_checks(observations, membership, excerpts):
+    """Flag checkable claims for editors; a passage match is not a truth verdict."""
+    reports = {item['revisionKey']: item for item in observations if item['scope'] in ('excerpt', 'govuk-release')}
+    peers = {key: set(group) & reports.keys() for group in membership.values() for key in group}
+    checks = []
+    for key, report in sorted(reports.items(), key=lambda pair: pair[1]['published'] or '', reverse=True):
+        for index, item in enumerate(report['observations'], 1):
+            if item['kind'] != 'claim':
+                continue
+            claim = ' '.join(item['text'].split())
+            anchors = []
+            for candidate in sorted(peers.get(key, set()) | {key}):
+                other = reports[candidate]
+                if other['scope'] != 'excerpt' or candidate not in excerpts:
+                    continue
+                passage = ' '.join(excerpts[candidate][0].split())
+                if len(claim) >= 20 and claim in passage:
+                    anchors.append(dict(revisionKey=candidate, sourceId=other['sourceId'],
+                                        published=other['published'], sameSource=other['sourceId'] == report['sourceId']))
+            checks.append(dict(revisionKey=key, observation=index, passageMatches=anchors,
+                               nextCheck='check-context-and-origin' if anchors else 'locate-source-passage',
+                               challenge='What primary evidence or contrary account would change this claim?'))
+            if len(checks) == 100:
+                return checks
+    return checks
+
+
 def suggest_pairs(observations, membership, now):
     """Surface bounded candidates for review, never event memberships."""
     assigned = {key for keys in membership.values() for key in keys}
@@ -225,6 +252,7 @@ def main():
             if args.suggest_pairs or args.refresh_private:
                 result['suggestedPairs'] = suggest_pairs(result['observations'], membership, now)
             if args.refresh_private:
+                result['claimChecks'] = review_checks(result['observations'], membership, {**automatic, **excerpts})
                 output = db_path.with_name('internal-digest.json')
                 validate_output(output, db_path)
                 if output.is_symlink() or output.resolve() == args.catalog.resolve() or output.exists() and output.samefile(args.catalog):

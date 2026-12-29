@@ -45,4 +45,17 @@ public sealed class PersonalEventMapTests
         await Assert.ThrowsAsync<ArgumentException>(() => map.SaveAsync("a", story with { Mode = "source" }, 1, "agree", null, null, default));
         Assert.Empty(await map.ReadAsync("a", default));
     }
+
+    [Fact]
+    public async Task SavesGuidedReflectionOnlyWithTheExplicitPrivatePosition()
+    {
+        var map = new PersonalEventMap(new Factory());
+        await map.SaveAsync("reader", story, 1, "unknown", null, null, default,
+            "I would want to compare the original schedule with the revised one.");
+        var saved = Assert.Single(await map.ReadAsync("reader", default));
+        Assert.Equal("I would want to compare the original schedule with the revised one.", saved.Value.Reflection);
+        await Assert.ThrowsAsync<ArgumentException>(() => map.SaveAsync("reader", story, 1, "unknown", null, null, default,
+            new string('x', 1501)));
+        Assert.Single(await map.ReadAsync("reader", default));
+    }
 }

@@ -36,9 +36,9 @@
         <div class="cu-conversation-header-right">
             @if (User.Identity?.IsAuthenticated == true && Configuration.GetValue<bool>("WorldEvents:Enabled"))
             {
-                <a asp-controller="WorldEvents" asp-action="Index" class="cu-btn-ghost" title="World Events" aria-label="World Events">
+                <a asp-controller="WorldEvents" asp-action="Index" class="cu-btn-ghost" title="World Briefing" aria-label="World Briefing">
                     <i class="bi bi-globe2" aria-hidden="true"></i>
-                    <span class="d-none d-sm-inline ms-1">World Events</span>
+                    <span class="d-none d-sm-inline ms-1">World Briefing</span>
                 </a>
             }
             <a asp-controller="Home" asp-action="Index" class="cu-btn-ghost" title="Explore the interactive understanding map" target="_blank" rel="noopener">

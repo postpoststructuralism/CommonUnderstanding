@@ -31,3 +31,14 @@ Baseline: the [specification](2026-12-25_understanding-feed-spec.md) describes t
 - Reuse the existing WebJob, SQLite ledger, reviewed snapshot and ASP.NET routes. Do not change social argument semantics. Keep private drafts and unverified graph associations out of the reader edition. Do not add paid services or lift the inference ceiling.
 - Keep the current edition available through feed or model outages. Hold automatic merging pending the evaluation in the specification. Do not turn source diversity or attention into evidence of agreement.
 - Validate each workstream against the acceptance criteria, not the number of files changed. Track live outcomes separately from code-only delivery and disclose any remaining gaps.
+# Coverage benchmark
+
+Measure unique article URLs visible to readers in a rolling 24-hour window, not collected rows, homepage links, or repeats. Use 500 visible articles in 24 hours as the first volume milestone and 2,000 as the next; track daily volume, publisher diversity and freshness separately from editorial story counts. [Ground News](https://ground.news/about) reports processing nearly 60,000 articles daily, not displaying that many as separate stories. Its input volume is a scale reference, not a measured display count. A source must clear automated headline display before counting toward the target. Increasing snapshot capacity alone does not reach either milestone.
+
+## Executive briefing implementation — 2026-12-29
+
+The signed-in World Events landing route is the briefing; the article list remains at `/world-events/articles`.
+
+The signed-in `/world-events` route now defaults to the briefing; `/world-events/articles` keeps the full searchable list, and legacy `?q=` and `?p=` URLs continue to show the list. The briefing selects up to five current reviewed developments and shows source links, uncertainty, reasoning dependencies, and private guided reflection. Interests and expertise are optional account-private preferences and stay out of worker prompts. Indexed links and attention signals are explicitly distinguished from verified developments.
+
+The scheduled worker adds comparable-window trend and coverage audit fields, plus up to 100 private claim-to-passage matches. Matches are editorial review leads, not truth verdicts. Luna remains within the existing $25 worker cap, source allowlist, exact revision permissions, and human publication review. It is not an independent fact-check engine, and the curated seven-day major-event reference set is not yet complete. The reader uses the evidence that exists and says when there is none; it does not synthesize unreviewed links into facts. No schema migration, new provider, or page-load model call.

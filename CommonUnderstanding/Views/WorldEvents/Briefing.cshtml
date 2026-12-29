@@ -1,0 +1,183 @@
+@model CommonUnderstanding.Services.News.BriefingPage
+@using System.Globalization
+@using CommonUnderstanding.Services.News
+@{
+    ViewData["Title"] = "World Briefing";
+    var customized = Model is not null && (Model.Preferences.Interests.Length > 0 || Model.Preferences.Expertise.Length > 0);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/world-events.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/briefing-questions.js" asp-append-version="true" defer></script>
+}
+<div class="world-events we-briefing">
+    <header class="we-masthead">
+        <p class="we-kicker">The Understanding Feed</p>
+        <h1>World briefing</h1>
+        <p class="we-intro">Top developments across publishers, emerging reporting trends, and evidence and open questions where a reviewed account is available. The complete article list stays one click away.</p>
+        @if (Model is not null)
+        {
+            <p class="we-meta">Edition prepared <time datetime="@Model.GeneratedAt.ToString("O")">@Model.GeneratedAt.UtcDateTime.ToString("d MMM yyyy, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time></p>
+            <p class="we-meta">@Model.RecentDirect current publisher headlines · @Model.RecentIndexed current indexed links across @Model.CoverageDomains domains · @Model.RecentReviewed reviewed event summaries · <a asp-action="Articles">browse all @Model.ArticleCount.ToString("N0", CultureInfo.InvariantCulture) entries</a>.</p>
+            @if (Model.InitialCoverageBaseline)
+            {
+                <p class="we-credit">This is the starting coverage baseline. The sample is not yet long enough to say what is rising or falling.</p>
+            }
+        }
+        <nav class="we-actions" aria-label="World Briefing">
+            <a asp-action="Articles">All articles @(Model is null ? "" : $"({Model.ArticleCount:N0})")</a>
+            <a asp-action="Mine">My private perspectives</a>
+            @if (Model is not null)
+            {
+                <a href="#for-you">For you</a>
+                <a href="#reflect">Explore a question</a>
+            }
+        </nav>
+    </header>
+    @if (Model is null)
+    {
+        <p role="status">The briefing is temporarily unavailable. Please try again later.</p>
+    }
+    else
+    {
+        <section aria-labelledby="we-developments">
+            <h2 id="we-developments">Today’s news at a glance</h2>
+            @if (Model.Highlights.Count > 0 && Model.EditorialReviewedAt is { } reviewedAt)
+            {
+                <p class="we-credit">An AI editor grouped and ranked developments from a sample of publisher link labels at <time datetime="@reviewedAt.ToString("O")">@reviewedAt.UtcDateTime.ToString("d MMM, HH:mm 'UTC'", CultureInfo.InvariantCulture)</time>. This is a guide to coverage, not independent verification.</p>
+                <ol aria-label="Editorial highlights">
+                    @foreach (var highlight in Model.Highlights)
+                    {
+                        <li><strong dir="auto">@highlight.Label</strong>
+                            <ul>
+                                @foreach (var link in highlight.Links)
+                                {
+                                    if (link.Story.Mode == "indexed")
+                                    {
+                                        <li><partial name="_BriefingLink" model="link.Story" /></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a href="@link.Source.Url" rel="noreferrer" dir="auto">@link.Source.Headline</a> · @link.Source.Outlet</li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ol>
+            }
+            else
+            {
+                <p role="status">No current editorial highlights are available. <a asp-action="Articles">Browse the latest articles</a>.</p>
+            }
+            @if (Model.Developments.Count > 0)
+            {
+                <nav class="we-meta" aria-label="In this briefing">
+                    @foreach (var item in Model.Developments)
+                    {
+                        <a href="#development-@item.Story.StoryId">@item.Story.Title</a>
+                    }
+                </nav>
+            }
+            @foreach (var item in Model.Developments)
+            {
+                var story = item.Story;
+                <article class="we-panel we-sources" id="development-@story.StoryId">
+                    <h3><a asp-action="Story" asp-route-id="@story.StoryId" dir="auto">@story.Title</a></h3>
+                    <p class="we-meta">@item.SummaryKind</p>
+                    <p dir="auto">@item.Summary</p>
+                    <p class="we-credit">A reviewed summary is not automatically independent verification. Inspect the cited reports and evidence below.</p>
+                    <p><strong>What’s uncertain:</strong> @item.Uncertainty</p>
+                    <div class="we-meta">
+                        @foreach (var source in story.Sources)
+                        {
+                            <a href="@source.Url" rel="noreferrer">@source.Outlet</a>
+                        }
+                        @if (story.PublishedAt is DateTimeOffset published)
+                        {
+                            <time datetime="@published.ToString("O")">@published.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</time>
+                        }
+                    </div>
+                    @if (story.Propositions is { Count: > 0 } claims)
+                    {
+                        <details>
+                            <summary>Examine the reasoning (@claims.Count)</summary>
+                            <p>@item.Reasoning</p>
+                            <ol>
+                                @foreach (var claim in claims)
+                                {
+                                    var source = story.Sources[claim.SourceIndex - 1];
+                                    <li><strong>@claim.Kind:</strong> @claim.Text
+                                        <a href="@source.Url" rel="noreferrer">@source.Outlet</a>
+                                        @if (claim.DependsOn is { Count: > 0 } dependencies)
+                                        {
+                                            <span> · Depends on @string.Join(", ", dependencies)</span>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                            <p class="we-credit">Citations show where the claim came from, not independent verification.</p>
+                        </details>
+                    }
+                </article>
+            }
+        </section>
+        <section class="we-panel" aria-labelledby="we-trends">
+            <h2 id="we-trends">Emerging trends</h2>
+            @if (Model.Trends.Count == 0)
+            {
+                <p>No clear shift to report yet. We need comparable coverage windows before calling a trend.</p>
+            }
+            @foreach (var trend in Model.Trends)
+            {
+                <p><strong>@trend.Topic · @trend.Direction</strong><br />@trend.Recent reporting domains in the latest 24 hours, compared with an adjusted median of @trend.Baseline?.ToString("0.#", CultureInfo.InvariantCulture) across @trend.Windows comparable days.</p>
+            }
+            <p class="we-credit">GDELT measures reporting attention. More domains do not mean more independent evidence or a change in public opinion.</p>
+        </section>
+        <section class="we-panel" id="for-you" aria-labelledby="we-personal">
+            <h2 id="we-personal">For you</h2>
+            @if (Model.Personal.Count > 0)
+            {
+                <ul>
+                    @foreach (var match in Model.Personal)
+                    {
+                        <li><span class="we-credit">@match.Reason</span><br /><partial name="_BriefingLink" model="match.Story" /></li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>@(customized ? "No recent titles or publishers match your selections." : "Choose topics you follow or work on. The shared briefing stays the same for everyone.")</p>
+            }
+            <details>
+                <summary>@(customized ? "Edit your preferences" : "Choose your topics")</summary>
+                <p>Private to your account. Enter up to ten comma-separated topics per field. These choices aren't sent to the news analysis model.</p>
+                <form method="post" asp-action="UpdatePreferences">
+                    <div class="we-reflection-fields">
+                        <div><label for="interests">I follow</label><input id="interests" name="interests" value="@Model.Preferences.Interests" maxlength="300" placeholder="Transport, health" /></div>
+                        <div><label for="expertise">I have expertise in</label><input id="expertise" name="expertise" value="@Model.Preferences.Expertise" maxlength="300" placeholder="Economics, energy" /></div>
+                    </div>
+                    <button class="we-primary" type="submit">Save preferences</button>
+                </form>
+                @if (customized)
+                {
+                    <form method="post" asp-action="UpdatePreferences"><button type="submit">Delete preferences and turn off personalization</button></form>
+                }
+            </details>
+        </section>
+        <section id="reflect" aria-labelledby="we-reflect">
+            <h2 id="we-reflect">Explore a question</h2>
+            @if (Model.Question is { } question)
+            {
+                <p>@(Model.Developments.Any(d => d.Story.StoryId == question.StoryId) ? "From this briefing" : "Earlier reviewed story") · <a asp-action="Story" asp-route-id="@question.StoryId">@question.Title</a> · @question.PublishedAt?.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</p>
+                <partial name="_BriefingQuestions" model="question" />
+            }
+            else
+            {
+                <p>What would help you distinguish a report from an independently supported conclusion?</p>
+                <a asp-action="Articles">Choose a report to examine</a>
+            }
+        </section>
+    }
+</div>

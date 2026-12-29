@@ -19,8 +19,14 @@
             <dt class="col-sm-7">Not cleared for AI</dt><dd class="col-sm-5">@progress.NotClearedForAi</dd>
             <dt class="col-sm-7">Cleared, waiting for AI</dt><dd class="col-sm-5">@progress.WaitingForAi</dd>
             <dt class="col-sm-7">Reports with an AI draft</dt><dd class="col-sm-5">@progress.Drafts</dd>
+            @if (progress.ClaimChecksAwaitingReview is int claimChecks)
+            {
+                <dt class="col-sm-7">Claim/source matches awaiting editorial review</dt><dd class="col-sm-5">@claimChecks</dd>
+            }
+            <dt class="col-sm-7">Review standard</dt><dd class="col-sm-5">Phrase matches are private leads, not fact-check verdicts. Inspect source context, revision and origin before approval.</dd>
             <dt class="col-sm-7">Other AI attempts (failed, reserved, or halted)</dt><dd class="col-sm-5">@progress.OtherAiAttempts</dd>
             <dt class="col-sm-7">Story cards in the edition</dt><dd class="col-sm-5">@Model.Events.Count</dd>
+            <dt class="col-sm-7">Recent reviewed briefing developments</dt><dd class="col-sm-5">@CommonUnderstanding.Services.News.WorldBriefing.Build(Model).Count</dd>
         </dl>
         <p>The worker checks every 15 minutes. Eligible source links appear automatically. Publishing an analysis requires editorial approval for the current revision.</p>
         <p>@Model.Events.Count(card => card.Mode == "source") source links · @Model.Events.Count(card => card.Mode == "reviewed") reviewed cards</p>
@@ -57,11 +63,17 @@
                 }
             </section>
         }
+        @if (progress.BriefingCoverage is { Windows.Count: > 0 } audit)
+        {
+            <h2>Briefing readiness</h2>
+            <p>@audit.ActiveSubstantiveDigests substantive digests · @audit.CurrentDrafts drafts · @audit.ExportedReviewedSummaryCards reviewed summaries in the edition. These are separate measures, not a conversion rate.</p>
+            <p>Latest 24-hour window: @(audit.Windows[0].Complete ? "complete" : "incomplete") · @audit.Windows[0].ActiveDomains domains · @audit.Windows[0].IndexedReferences indexed references. @audit.Windows.Count(w => w.ComparableToRecent) comparable prior windows.</p>
+        }
         @if (progress.Discovery is { } coverage)
         {
             <h2>Global discovery</h2>
             <p><strong>@coverage.Count reporting domains · @coverage.Sum(item => item.References) references</strong> in the last seven days of <a href="https://blog.gdeltproject.org/data-tools/" rel="noreferrer">GDELT</a> samples.</p>
-            <p>These are indexed links, not direct feeds, full articles, independent confirmations or AI digests. Region describes the publisher, not the event. Sampling every three hours leaves gaps.</p>
+            <p>@Model.Events.Count(card => card.Mode == "indexed") recent indexed links in the edition. These are not direct feeds, independent confirmations or AI digests. Region describes the publisher, not the event. Each cycle checks the latest GDELT update; samples can have gaps.</p>
             @if (progress.Attention is { Count: > 0 } topics)
             {
                 <div class="table-responsive">

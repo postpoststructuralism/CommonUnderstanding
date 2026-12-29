@@ -13,6 +13,14 @@
 }
 
 .world-events.we-story { max-width: 66rem; }
+.world-events.we-briefing { max-width: 62rem; }
+.we-briefing > section, .we-briefing .we-panel, .we-brief-columns { margin-block-start: 1rem; }
+.we-briefing .we-panel > p { max-width: 75ch; }
+.we-briefing h3 { font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
+.we-briefing details, .we-briefing button { margin-block-start: .75rem; }
+.we-briefing summary { color: var(--we-link); cursor: pointer; font-weight: 650; }
+.we-briefing .we-brief-columns { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.we-brief-columns .we-panel { margin-block-start: 0; }
 .world-events [hidden] { display: none !important; }
 .world-events a { color: var(--we-link); text-underline-offset: .19em; }
 .world-events a:hover { text-decoration-thickness: .13em; }
@@ -58,6 +66,10 @@
 }
 
 .world-events .we-meta { color: var(--we-muted); font-size: .85rem; }
+.world-events .we-source-directory { margin-block-start: .9rem; }
+.world-events .we-source-directory summary { cursor: pointer; font-weight: 650; }
+.world-events .we-source-directory p { margin: .35rem 0; }
+.world-events .we-source-directory ul { padding: 0; margin: 0; list-style: none; }
 .world-events .we-badge {
     padding: .16rem .55rem;
     border: 1px solid var(--we-rule);

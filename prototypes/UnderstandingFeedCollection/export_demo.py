@@ -10,10 +10,12 @@ from urllib.parse import urlsplit
 
 from analysis import validate_output, write_result
 from collector import catalog
-from digest import projection, read_excerpts, read_permissions, read_event_membership, suggest_pairs, synthesize
-from edition import enrich
+from digest import projection, read_excerpts, read_permissions, read_event_membership, review_checks, suggest_pairs, synthesize
+from edition import MAX_BYTES, MAX_CARDS, enrich, json_bytes
 import briefs
 import discovery
+import editorial_review
+from luna import monthly_charge
 from govuk_content import release_permissions
 
 
@@ -75,7 +77,7 @@ def export(db, approved, reviews, ai_permissions=None):
         editorial = {field: review[field] for field in fields if field in review}
         card = groups.get(key) if key else None
         if card is None:
-            if len(events) >= 100:
+            if len(events) >= MAX_CARDS:
                 continue
             story_id = f'event-{key}' if key else f'report-{row["id"]}'
             card = {'id': story_id, 'title': title or row['title'], 'sources': [], **editorial}
@@ -177,18 +179,46 @@ def main():
                 if db_path.with_name('gdelt-enabled').is_file():
                     stats['discovery'] = discovery.metrics(db, now)
                     stats['attention'] = discovery.topic_signals(db, now)
+                    stats['briefingTrends'], audit = discovery.briefing_trends(db, now)
+                    stats['briefingCoverage'] = dict(
+                        audit, activeSubstantiveDigests=digest['excerpt'], currentDrafts=stats['drafts'],
+                        exportedReviewedSummaryCards=sum(
+                            bool(card.get('reviewedSummary') or card.get('reviewedAiSummary'))
+                            for card in edition['events']))
                 stats.update(digest=digest, syntheses=len(synthesize(observations, groups)),
                              suggestedPairs=len(suggest_pairs(observations, groups, now)))
                 stats['daysObserved'] = db.execute('''SELECT count(DISTINCT date(checked_at)) FROM pilot_checks
                     WHERE date(checked_at) BETWEEN date(?, '-13 days') AND date(?) AND success=1''',
                     (now.isoformat(), now.isoformat())).fetchone()[0]
-                if db.execute("SELECT 1 FROM sqlite_master WHERE name='pilot_luna_attempts'").fetchone():
-                    stats['reservedUsd'] = db.execute('SELECT coalesce(sum(charged),0) FROM pilot_luna_attempts WHERE month=?',
-                                                      (now.strftime('%Y-%m'),)).fetchone()[0] / 10**12
-            added = enrich(db, sources, reviews, edition, datetime.now(UTC))
+                edition['progress']['claimChecksAwaitingReview'] = len(
+                    review_checks(observations, groups, {**automatic, **excerpts}))
+            added = enrich(db, sources, reviews, edition, datetime.fromisoformat(edition['generatedAt']),
+                           include_index=(db_path.with_name('gdelt-enabled').is_file() and
+                                          db_path.with_name('indexed-links-enabled').is_file()))
             if permissions is not None:
                 edition['progress']['notInEdition'] -= added
-            write_result(edition, args.output)
+        settings = db_path.with_name('luna-settings.json')
+        if args.progress:
+            try:
+                if settings.is_file():
+                    with closing(sqlite3.connect(db_path.as_uri() + '?mode=rw', uri=True)) as ledger:
+                        result = editorial_review.review(ledger, settings, edition['events'],
+                                                         datetime.fromisoformat(edition['generatedAt']))
+                        if result is not None:
+                            edition['editorialReview'] = result
+            except (OSError, ValueError, sqlite3.Error) as error:
+                print(f'Editorial selection unavailable ({type(error).__name__}): {error}', file=sys.stderr)
+            with closing(sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True)) as ledger:
+                edition['progress']['reservedUsd'] = monthly_charge(ledger, now.strftime('%Y-%m')) / 10**12
+            def too_large():
+                return json_bytes(json.dumps(edition, ensure_ascii=True, indent=2) + '\n') > MAX_BYTES
+
+            if too_large() and edition.pop('editorialReview', None) is not None:
+                print('Editorial selection omitted: snapshot byte limit.', file=sys.stderr)
+            if too_large():
+                del edition['progress']['reservedUsd']
+                print('Token accounting omitted from snapshot: byte limit.', file=sys.stderr)
+        write_result(edition, args.output)
     except (OSError, ValueError, sqlite3.Error) as error:
         parser.exit(1, f'Demo export stopped: {error}\n')
 

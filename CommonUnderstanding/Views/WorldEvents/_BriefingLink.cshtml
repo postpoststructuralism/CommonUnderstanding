@@ -1,0 +1,11 @@
+@model CommonUnderstanding.Services.News.WorldEventCard
+@if (Model.Mode == "indexed")
+{
+    <a href="@Model.Sources[0].Url" rel="noreferrer">Open indexed page at @Model.Sources[0].Outlet</a>
+    <span class="we-credit"> · Found by GDELT; headline unavailable in the index</span>
+}
+else
+{
+    <a asp-action="Story" asp-route-id="@Model.StoryId" dir="auto">@Model.Sources[0].Headline</a>
+    <span class="we-credit"> · @Model.Sources[0].Outlet</span>
+}

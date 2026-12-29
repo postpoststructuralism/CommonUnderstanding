@@ -117,11 +117,15 @@ def request(config, key, headline, *, digest=False, excerpt=None):
         )
         if excerpt is not None:
             message['excerpt'] = excerpt
+    return chat(config, key, instructions, message)
+
+
+def chat(config, key, instructions, message, *, max_output_tokens=MAX_OUTPUT_TOKENS):
     body = json.dumps({
         'model': config.deployment,
         'messages': [{'role': 'developer', 'content': instructions},
                      {'role': 'user', 'content': json.dumps(message, ensure_ascii=False)}],
-        'max_completion_tokens': MAX_OUTPUT_TOKENS,
+        'max_completion_tokens': max_output_tokens,
     }, ensure_ascii=False).encode('utf-8')
     # Direct TLS connection (default certificate/hostname checks); no proxies, redirects, or retries.
     with closing(http.client.HTTPSConnection(config.host, timeout=30)) as connection:
@@ -130,14 +134,14 @@ def request(config, key, headline, *, digest=False, excerpt=None):
         })
         with connection.getresponse() as response:
             if response.status != 200:
-                raise ValueError('Azure did not return a completion')
+                raise ValueError(f'Azure completion HTTP {response.status}')
             data = response.read(MAX_RESPONSE_BYTES + 1)
     if len(data) > MAX_RESPONSE_BYTES:
         raise ValueError('oversized Azure response')
     return json.loads(data)
 
 
-def completion(data, config):
+def completion(data, config, *, max_output_tokens=MAX_OUTPUT_TOKENS):
     model = data['model']
     if not isinstance(model, str) or not MODEL.fullmatch(model):
         raise BoundViolation('unexpected response model')
@@ -145,7 +149,7 @@ def completion(data, config):
     prompt, output = usage['prompt_tokens'], usage['completion_tokens']
     if any(type(n) is not int or n <= 0 for n in (prompt, output)):
         raise ValueError('invalid usage')
-    if prompt > config.input_ceiling or output > MAX_OUTPUT_TOKENS:
+    if prompt > config.input_ceiling or output > max_output_tokens:
         raise BoundViolation('usage exceeded reserved token bounds')
     details = usage.get('completion_tokens_details')
     if details is not None:
@@ -157,6 +161,8 @@ def completion(data, config):
     if type(usage['total_tokens']) is not int or usage['total_tokens'] != prompt + output:
         raise ValueError('inconsistent usage')
     choices = data['choices']
+    if len(choices) == 1 and choices[0]['finish_reason'] == 'length':
+        raise ValueError('completion reached its output token limit')
     if len(choices) != 1 or choices[0]['finish_reason'] != 'stop':
         raise ValueError('incomplete draft')
     draft = choices[0]['message']['content']
@@ -168,6 +174,22 @@ def completion(data, config):
 
 def utc_now():
     return datetime.now(UTC)
+
+
+def monthly_charge(db, month):
+    charged = 0
+    for table in ('pilot_luna_attempts', 'pilot_editorial_reviews'):
+        if db.execute('SELECT 1 FROM sqlite_master WHERE name=?', (table,)).fetchone():
+            charged += db.execute(f'SELECT coalesce(sum(charged), 0) FROM {table} WHERE month=?', (month,)).fetchone()[0]
+    return charged
+
+
+def ledger_halted(db):
+    for table in ('pilot_luna_attempts', 'pilot_editorial_reviews'):
+        if db.execute('SELECT 1 FROM sqlite_master WHERE name=?', (table,)).fetchone() and db.execute(
+                f"SELECT 1 FROM {table} WHERE state='bound_violation' LIMIT 1").fetchone():
+            return True
+    return False
 
 
 def reserve(db, config, source_ids, revision_permissions=None, current_sources=None):
@@ -184,7 +206,7 @@ def reserve(db, config, source_ids, revision_permissions=None, current_sources=N
                 and source['terms_url'] == current_sources[source['id']]['terms_url'])) for source in sources
         ):
             raise ValueError('every allowlisted source ID must exist and be approved for collection')
-        if db.execute("SELECT 1 FROM pilot_luna_attempts WHERE state = 'bound_violation' LIMIT 1").fetchone():
+        if ledger_halted(db):
             raise ValueError('ledger halted: a previous response violated configured model or token bounds')
         row = db.execute(f'''SELECT i.source_id, r.item_id, r.revision, r.revision_hash, r.title, r.url
             FROM pilot_items i JOIN pilot_revisions r ON r.item_id = i.id AND r.revision = i.revision
@@ -200,8 +222,7 @@ def reserve(db, config, source_ids, revision_permissions=None, current_sources=N
             return 'idle', None
         now = utc_now()
         month = now.strftime('%Y-%m')
-        spent = db.execute('SELECT coalesce(sum(charged), 0) FROM pilot_luna_attempts WHERE month = ?',
-                           (month,)).fetchone()[0]
+        spent = monthly_charge(db, month)
         if config.maximum > CAP - spent:
             return 'deferred', None
         db.execute('''INSERT INTO pilot_luna_attempts

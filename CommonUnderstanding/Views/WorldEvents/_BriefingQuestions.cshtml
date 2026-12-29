@@ -1,0 +1,85 @@
+@model CommonUnderstanding.Services.News.WorldEventCard
+@using System.Globalization
+@{
+    IReadOnlyList<CommonUnderstanding.Services.News.WorldEventProposition> propositions = Model.Mode == "reviewed" && Model.Propositions is { Count: > 0 } items
+        ? items
+        : Array.Empty<CommonUnderstanding.Services.News.WorldEventProposition>();
+}
+
+<section class="we-panel we-reflection" data-briefing-questions aria-label="Guided reflection">
+    @if (propositions.Count == 0)
+    {
+        <p>No reviewed propositions are available for a guided question yet. You can still read the original sources; nothing about your view is inferred or saved.</p>
+    }
+    else
+    {
+        <noscript>Enable JavaScript to explore these questions, or open the story above to inspect its reasoning.</noscript>
+        <p class="we-meta">Private · Temporary by default</p>
+        <p>Choose a focus and proposition. Your choices and corrections stay on this page unless you explicitly save a confirmed position to your private map.</p>
+        <form asp-action="Save" asp-route-id="@Model.StoryId" method="post" data-bq-form>
+            <input type="hidden" name="revision" value="@CommonUnderstanding.Services.News.PersonalEventMap.Revision(Model)" />
+            <input type="hidden" name="number" data-bq-number />
+
+            <fieldset>
+                <legend>What would you like to examine?</legend>
+                <div class="we-actions" role="group" aria-label="Question focus">
+                    <button type="button" data-bq-branch="evidence" aria-pressed="false">Evidence</button>
+                    <button type="button" data-bq-branch="assumptions" aria-pressed="false">Assumptions</button>
+                    <button type="button" data-bq-branch="implications" aria-pressed="false">Implications</button>
+                </div>
+            </fieldset>
+
+            <label for="we-bq-proposition">Reviewed proposition</label>
+            <select id="we-bq-proposition" data-bq-proposition autocomplete="off">
+                <option value="">Choose a focus first</option>
+                @for (var i = 0; i < propositions.Count; i++)
+                {
+                    var proposition = propositions[i];
+                    var preview = new StringInfo(proposition.Text);
+                    var label = preview.LengthInTextElements > 120
+                        ? preview.SubstringByTextElements(0, 120) + "…"
+                        : proposition.Text;
+                    <option value="@(i + 1)" data-text="@proposition.Text" data-kind="@proposition.Kind" data-depends="@(proposition.DependsOn is { Count: > 0 } ? string.Join(", ", proposition.DependsOn) : "")">@proposition.Kind · @label</option>
+                }
+            </select>
+            <p data-bq-question aria-live="polite">Choose a focus to see a question grounded in a reviewed proposition.</p>
+            <p class="we-credit" data-bq-dependencies></p>
+            <p class="we-credit">A proposition’s category or dependencies do not establish that it is true.</p>
+
+            <div class="we-reflection-fields">
+                <div>
+                    <label for="we-bq-answer">Your reflection <span>(temporary unless you explicitly save)</span></label>
+                    <textarea id="we-bq-answer" name="reflection" data-bq-answer rows="3" maxlength="1500" dir="auto" autocomplete="off" placeholder="What do you think, and what remains uncertain?"></textarea>
+                    <p class="we-credit" data-bq-next hidden></p>
+                </div>
+                <div>
+                    <label for="we-bq-position">Your position <span>(optional until you choose to confirm)</span></label>
+                    <select id="we-bq-position" name="stance" data-bq-position autocomplete="off">
+                        <option value="">Choose your position</option>
+                        <option value="agree">Agree</option>
+                        <option value="qualified">Agree with conditions</option>
+                        <option value="disagree">Disagree</option>
+                        <option value="unknown">Unsure or not enough information</option>
+                        <option value="not-applicable">Not applicable</option>
+                    </select>
+                    <p class="we-credit">No position is preselected or inferred. Being unsure is not the same as disagreeing.</p>
+                </div>
+                <div>
+                    <label for="we-bq-condition">Condition <span>(optional; sent only if you save)</span></label>
+                    <textarea id="we-bq-condition" name="condition" data-bq-note rows="3" maxlength="1500" dir="auto" autocomplete="off" placeholder="What would your position depend on?"></textarea>
+                </div>
+                <div>
+                    <label for="we-bq-bridge">Possible common ground <span>(optional; sent only if you save)</span></label>
+                    <textarea id="we-bq-bridge" name="bridge" data-bq-note rows="3" maxlength="1500" dir="auto" autocomplete="off" placeholder="What evidence or concern could help bridge a difference?"></textarea>
+                </div>
+            </div>
+
+            <div class="we-actions">
+                <button type="button" class="we-primary" data-bq-confirm disabled>Confirm this reflection on this page</button>
+                <button type="button" data-bq-skip>Skip question</button>
+                <button type="submit" class="we-primary" data-bq-save disabled>Save confirmed position to my private map</button>
+            </div>
+            <p class="we-reflection-status" data-bq-status role="status" aria-live="polite"></p>
+        </form>
+    }
+</section>

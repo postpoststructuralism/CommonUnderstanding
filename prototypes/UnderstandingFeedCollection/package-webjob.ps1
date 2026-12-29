@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string]$Output)
 
 $ErrorActionPreference = 'Stop'
 $outputPath = [IO.Path]::GetFullPath($Output)
-$jobFiles = @('hosted_cycle.py', 'collector.py', 'parse.py', 'luna.py', 'export_demo.py', 'analysis.py', 'digest.py', 'govuk_content.py', 'edition.py', 'review.py', 'briefs.py', 'discovery.py')
+$jobFiles = @('hosted_cycle.py', 'collector.py', 'parse.py', 'luna.py', 'export_demo.py', 'analysis.py', 'digest.py', 'govuk_content.py', 'edition.py', 'review.py', 'briefs.py', 'discovery.py', 'editorial_review.py')
 $env:CU_JOB_ROOT = $PSScriptRoot
 $env:CU_JOB_OUTPUT = $outputPath
 $env:CU_JOB_FILES = $jobFiles -join ';'

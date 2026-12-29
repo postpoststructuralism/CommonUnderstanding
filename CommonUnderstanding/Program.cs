@@ -52,6 +52,7 @@ builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<CommonUnderstanding.Services.News.WorldEventsSnapshot>();
 builder.Services.AddScoped<CommonUnderstanding.Services.News.PersonalEventMap>();
+builder.Services.AddScoped<CommonUnderstanding.Services.News.BriefingPreferenceStore>();
 
 // Feature flags for the agent conversation rewrite.
 // Existing features are gated behind flags so they can be safely disabled
