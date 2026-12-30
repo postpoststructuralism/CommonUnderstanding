@@ -11,7 +11,8 @@ namespace CommonUnderstanding.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("community-action")]
-public sealed class CommunityActionController(CommunityActionService board) : Controller
+public sealed class CommunityActionController(CommunityActionService board, TransitionJobBoardService jobs,
+    TransitionAdviser adviser) : Controller
 {
     private string AccountId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -63,7 +64,31 @@ public sealed class CommunityActionController(CommunityActionService board) : Co
 
     [HttpGet("transition/plan")]
     public async Task<IActionResult> StarterPlan(CancellationToken ct) =>
-        await board.ReadIntakeAsync(AccountId, ct) is { } intake ? View(intake) : RedirectToAction(nameof(Transition));
+        await board.ReadIntakeAsync(AccountId, ct) is { } intake ? View(new TransitionPlan(intake)) : RedirectToAction(nameof(Transition));
+
+    [HttpPost("transition/advice")]
+    public async Task<IActionResult> Advice(bool consent, CancellationToken ct)
+    {
+        if (await board.ReadIntakeAsync(AccountId, ct) is not { } intake)
+            return RedirectToAction(nameof(Transition));
+        if (!ModelState.IsValid || !consent)
+            return View(nameof(StarterPlan), new TransitionPlan(intake, AdviceError: "Confirm what will be shared before asking the AI adviser."));
+
+        try
+        {
+            var advice = await adviser.SuggestAsync(intake, ct);
+            return View(nameof(StarterPlan), new TransitionPlan(intake, advice,
+                advice is null ? "AI guidance is unavailable right now. You can still use your starter plan and browse jobs." : null));
+        }
+        catch (AiAccessDeniedException)
+        {
+            return View(nameof(StarterPlan), new TransitionPlan(intake, AdviceError: "You have reached the AI usage limit. The job board is still available."));
+        }
+    }
+
+    [HttpGet("transition/jobs")]
+    public async Task<IActionResult> Jobs([FromQuery] TransitionJobFilters filters, CancellationToken ct) =>
+        View(ModelState.IsValid ? await jobs.BrowseAsync(filters, ct) : new TransitionJobBoard(filters, [], [], 0, 1));
 
     [HttpGet("new")]
     public IActionResult Create() => View(new ActionRequestInput());

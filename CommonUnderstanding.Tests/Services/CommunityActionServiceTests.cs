@@ -1,7 +1,11 @@
 using CommonUnderstanding.Data;
+using CommonUnderstanding.Controllers;
 using CommonUnderstanding.Models.CommunityAction;
 using CommonUnderstanding.Services;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using static CommonUnderstanding.Services.CommunityActionService.ChangeResult;
 
 namespace CommonUnderstanding.Tests.Services;
@@ -49,6 +53,31 @@ public class CommunityActionServiceTests
         var updated = Assert.Single(await db.CommunityActionIntakes.ToListAsync());
         Assert.Equal("Scheduling", updated.Skills);
         Assert.Equal(WorkSituation.ChangingWork, updated.Situation);
+    }
+
+    [Fact]
+    public async Task TransitionAdviceDoesNotRunWithoutConsentOrWithoutTheCallersIntake()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new ApplicationDbContext(options, new DatabaseProviderInfo(false));
+        var board = new CommunityActionService(db);
+        await board.SaveIntakeAsync("owner", new() { Skills = "Inventory" }, WorkSituation.LostJob, WorkUrgency.Immediate, default);
+
+        var controller = new CommunityActionController(board, null!, null!)
+        {
+            ControllerContext = new() { HttpContext = new DefaultHttpContext() }
+        };
+        var context = controller.HttpContext;
+        context.User = new(new ClaimsIdentity([new(ClaimTypes.NameIdentifier, "other")], "Test"));
+        var redirect = Assert.IsType<RedirectToActionResult>(await controller.Advice(true, default));
+        Assert.Equal(nameof(CommunityActionController.Transition), redirect.ActionName);
+
+        context.User = new(new ClaimsIdentity([new(ClaimTypes.NameIdentifier, "owner")], "Test"));
+        var view = Assert.IsType<ViewResult>(await controller.Advice(false, default));
+        var plan = Assert.IsType<TransitionPlan>(view.Model);
+        Assert.NotNull(plan.AdviceError);
+        Assert.Null(plan.Advice);
     }
 
     [Fact]

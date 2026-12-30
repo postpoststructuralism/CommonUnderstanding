@@ -1,13 +1,14 @@
 @using CommonUnderstanding.Models.CommunityAction
-@model TransitionIntake
+@model TransitionPlan
 @{
     ViewData["Title"] = "Your starter plan";
+    var intake = Model.Intake;
 }
 <a asp-action="Transition">Edit my intake</a>
 <h1>Your starter plan</h1>
 <p>Your intake is saved. These are suggested next steps, not job matches or an eligibility decision.</p>
 <ol>
-    @if (Model.Situation is WorkSituation.LostJob or WorkSituation.ReducedHours || Model.Urgency == WorkUrgency.Immediate)
+    @if (intake.Situation is WorkSituation.LostJob or WorkSituation.ReducedHours || intake.Urgency == WorkUrgency.Immediate)
     {
         <li>Check official employment support and income benefits in your region. If income is urgent, prioritize paid options and application deadlines before unpaid exchanges.</li>
     }
@@ -16,20 +17,56 @@
         <li>Set a timeframe for the change and write down the hours, pay and training you can realistically consider.</li>
     }
     <li>Choose two skills to lead with and write one concrete example of using each. Use them as search terms for roles beyond your last title.</li>
-    @if (Model.Remote)
+    @if (intake.Remote)
     {
         <li>Include remote roles in your search and check timezone, equipment and location restrictions before applying.</li>
     }
-    @if (Model.OpenToCooperatives || Model.OpenToTimeBanking)
+    @if (intake.OpenToCooperatives || intake.OpenToTimeBanking)
     {
-        <li>Use the <a asp-action="Economy">alternative economies guide</a> to explore @(Model.OpenToCooperatives && Model.OpenToTimeBanking ? "worker cooperatives and time banking" : Model.OpenToCooperatives ? "worker cooperatives" : "time banking"). Check whether the opportunity offers pay, ownership or an exchange of time.</li>
+        <li>Use the <a asp-action="Economy">alternative economies guide</a> to explore @(intake.OpenToCooperatives && intake.OpenToTimeBanking ? "worker cooperatives and time banking" : intake.OpenToCooperatives ? "worker cooperatives" : "time banking"). Check whether the opportunity offers pay, ownership or an exchange of time.</li>
     }
 </ol>
 <h2>Your skills to build on</h2>
-<p class="text-break" style="white-space: pre-wrap">@Model.Skills</p>
-@if (!string.IsNullOrWhiteSpace(Model.Interests))
+<p class="text-break" style="white-space: pre-wrap">@intake.Skills</p>
+@if (!string.IsNullOrWhiteSpace(intake.Interests))
 {
     <h2>What you want to explore</h2>
-    <p class="text-break" style="white-space: pre-wrap">@Model.Interests</p>
+    <p class="text-break" style="white-space: pre-wrap">@intake.Interests</p>
 }
+<section class="my-4" aria-labelledby="transition-adviser">
+    <h2 id="transition-adviser">Ask the CU transition adviser</h2>
+    <p>Get AI-generated next steps and job search ideas. Only your selected situation, urgency, and remote work, cooperative and time banking preferences go to the configured AI provider. Your written answers and CU conversations are not sent. The reply is not saved to chat or your plan.</p>
+    @if (Model.AdviceError is not null)
+    {
+        <p class="alert alert-warning" role="alert">@Model.AdviceError</p>
+    }
+    @if (Model.Advice is { } advice)
+    {
+        <h3 class="h5">AI-generated next steps</h3>
+        <ol>
+            @foreach (var step in advice.NextSteps)
+            {
+                <li class="text-break">@step</li>
+            }
+        </ol>
+        <p>Try a suggested search, then adjust it on the board. These are search ideas, not verified openings.</p>
+        <ul>
+            @foreach (var term in advice.SearchTerms)
+            {
+                <li><a asp-action="Jobs" asp-route-keyword="@term" asp-route-remoteOnly="@intake.Remote">@term</a></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <form asp-action="Advice" method="post">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="transition-consent" name="consent" value="true" required />
+                <label class="form-check-label" for="transition-consent">Send these selections to the AI provider for this request.</label>
+            </div>
+            <button class="btn btn-outline-primary" type="submit">Suggest my next steps</button>
+        </form>
+    }
+</section>
+<p><a class="btn btn-primary" asp-action="Jobs" asp-route-remoteOnly="@intake.Remote">Browse live job listings</a></p>
 <a asp-action="Index">Back to Community Action</a>

@@ -51,6 +51,10 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNEC
 builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CommunityActionService>();
+builder.Services.AddScoped<TransitionAdviser>();
+builder.Services.AddSingleton<TransitionJobBoardService>();
+builder.Services.AddHttpClient(nameof(TransitionJobBoardService), TransitionJobBoardService.ConfigureClient)
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false });
 builder.Services.AddSingleton<CommonUnderstanding.Services.News.WorldEventsSnapshot>();
 builder.Services.AddScoped<CommonUnderstanding.Services.News.PersonalEventMap>();
 builder.Services.AddScoped<CommonUnderstanding.Services.News.BriefingPreferenceStore>();

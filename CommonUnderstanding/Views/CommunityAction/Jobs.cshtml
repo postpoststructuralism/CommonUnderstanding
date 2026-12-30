@@ -1,0 +1,85 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model TransitionJobBoard
+@{
+    ViewData["Title"] = "Live job board";
+    var filters = Model.Filters;
+}
+<partial name="_EconomyNavigation" />
+<h1>Live job board</h1>
+<p>Browse recent listings from free feeds. This is a sample of each feed, not a complete market search or a suitability assessment. Remote jobs may still restrict where you can work. Check the source for current availability and requirements.</p>
+<form asp-action="Jobs" method="get" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-5">
+            <label class="form-label" for="keyword">Job title or employer</label>
+            <input class="form-control" id="keyword" name="keyword" value="@filters.Keyword" maxlength="120" />
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="location">Location as listed by the source</label>
+            <input class="form-control" id="location" name="location" value="@filters.Location" maxlength="120" />
+        </div>
+    </div>
+    <div class="form-check my-3">
+        <input class="form-check-input" type="checkbox" id="remoteOnly" name="remoteOnly" value="true" checked="@filters.RemoteOnly" />
+        <label class="form-check-label" for="remoteOnly">Remote only</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Search jobs</button>
+    <a class="btn btn-link" asp-action="Jobs">Clear filters</a>
+</form>
+@if (Model.Sources.Count > 0)
+{
+    <details class="mb-3">
+        <summary>Source coverage and last check</summary>
+        <ul class="mt-2">
+            @foreach (var source in Model.Sources)
+            {
+                <li>@source.Source &mdash; @source.Coverage: @(source.Available ? "available" : "unavailable") (@(source.CheckedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'")))</li>
+            }
+        </ul>
+    </details>
+    @if (Model.Sources.Any(source => !source.Available))
+    {
+        <p class="alert alert-warning" role="alert">Unavailable: @string.Join(", ", Model.Sources.Where(source => !source.Available).Select(source => source.Source)).</p>
+    }
+    @if (Model.Sources.All(source => !source.Available))
+    {
+        <p>No feeds could be loaded. Try again later or visit an official board below.</p>
+    }
+    else if (Model.Jobs.Count == 0)
+    {
+        <p>No listings match in the available feeds. Try broader search terms or remove a filter.</p>
+    }
+    else
+    {
+        <p>@Model.MatchCount matching listings &middot; Page @filters.PageNumber of @Model.PageCount</p>
+        <ul class="list-group mb-3">
+            @foreach (var job in Model.Jobs)
+            {
+                <li class="list-group-item text-break">
+                    <h2 class="h5 mb-1">@job.Title</h2>
+                    <p class="mb-1">@(job.Employer ?? "Employer not supplied") &middot; @(job.Location ?? "Location not supplied") @(job.Remote ? "\u00b7 Remote" : "")</p>
+                    <p class="mb-1">Posted or updated: <time datetime="@job.PostedAt.ToString("yyyy-MM-dd")">@job.PostedAt.ToString("yyyy-MM-dd")</time></p>
+                    <a href="@job.SourceLink.AbsoluteUri" rel="noreferrer">View on @job.Source</a>
+                    @if (job.ApplyLink is { } apply)
+                    {
+                        <span aria-hidden="true"> &middot; </span><a href="@apply.OriginalString" rel="noreferrer">Apply via @job.Source</a>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Model.PageCount > 1)
+        {
+            <nav aria-label="Job listing pages" class="d-flex gap-3 mb-3">
+                @if (filters.PageNumber > 1)
+                {
+                    <a asp-action="Jobs" asp-route-keyword="@filters.Keyword" asp-route-location="@filters.Location" asp-route-remoteOnly="@filters.RemoteOnly" asp-route-pageNumber="@(filters.PageNumber - 1)">Previous page</a>
+                }
+                @if (filters.PageNumber < Model.PageCount)
+                {
+                    <a asp-action="Jobs" asp-route-keyword="@filters.Keyword" asp-route-location="@filters.Location" asp-route-remoteOnly="@filters.RemoteOnly" asp-route-pageNumber="@(filters.PageNumber + 1)">Next page</a>
+                }
+            </nav>
+        }
+    }
+}
+<p>For broader local coverage, visit <a href="https://www.jobbank.gc.ca/jobsearch" rel="noreferrer">Canada Job Bank</a> or <a href="https://www.usajobs.gov/" rel="noreferrer">USAJOBS</a>. Their listings are not included here.</p>

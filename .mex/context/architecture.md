@@ -23,7 +23,7 @@ edges:
 # Broad overview: keep this empty unless a claim depends on a few specific symbols.
 # Entry shape: { node: "function:<tier-1-id>", fingerprint: "mh:64:<hex>" }
 grounds_to: []
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
 # Architecture
@@ -47,7 +47,7 @@ Default-on analytical containment suppresses unsupported generated assessments a
 A separate local-only Razor Pages project reads App Service, Azure SQL, and Foundry model-call/token metrics from Azure Monitor through the developer's Azure identity, plus sanitized endpoint counts from retained `AppServiceHTTPLogs` in Log Analytics and optional bounded production SQL queries through a read-only user secret. It has no automatic polling, so viewing operations data does not continuously prevent SQL serverless auto-pause.
 
 ## Key Components
-- **Community Action module** — the [AnythingApp integration plan](../../docs/2026-12-29_community-action-integration-plan.md) documents the request board, source six-phase theory, population-based profession targets, industrial supply chains, illustrative parent/child community directory, and private job-loss intake. It uses CU login and Azure SQL. Catalog assumptions are bundled with the app, not imported as live staffing or affiliations.
+- **Community Action module** — the [AnythingApp integration plan](../../docs/2026-12-29_community-action-integration-plan.md) documents the request board, source six-phase theory, population-based profession targets, industrial supply chains, illustrative parent/child community directory, and private job-loss intake. It uses CU login and Azure SQL. Catalog assumptions are bundled with the app, not imported as live staffing or affiliations. The transition adviser uses the shared Semantic Kernel provider chain and usage policy only after explicit consent; its input is limited to structured intake selections and its reply does not enter CU chat or journals. Job search filters are applied locally to bounded, attributed feed metadata cached in memory on demand; no intake text or search terms are sent to feed providers.
 - **World Events briefing** — signed-in `/world-events` renders current reviewed accounts, indexed coverage, comparable-window trends, explicit private relevance and guided reflection; `/world-events/articles` retains search and pagination. No model calls run on page navigation. Private passage matches are editor leads, not fact-check outcomes. See the [briefing plan](../../docs/2026-12-28_world-events-executive-briefing.md) and [collection runbook](../../docs/2026-12-25_understanding-feed-collection.md).
 - **Discovery and belief modelling** — adaptive conversations extract belief signals and update confidence-bearing worldview models; depends on AI orchestration and statistical services.
 - **Social argument platform** — structured arguments, votes, replies, chains, debate rooms, reputation, badges, and a multi-lane feed ranker that blends personal interest, growth fit, collective value, exploration, and diversity while persisting user controls and engagement events; depends on EF Core, background workers, and SignalR hubs.
