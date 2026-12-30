@@ -1,7 +1,7 @@
 ---
 name: agents
 description: Always-loaded project anchor. Read this first. Contains project identity, non-negotiables, commands, and pointer to ROUTER.md for full context.
-last_updated: [YYYY-MM-DD]
+last_updated: 2026-12-29
 ---
 
 # [Project Name]
@@ -20,6 +20,10 @@ last_updated: [YYYY-MM-DD]
      - Never write database queries outside of the repository layer
      - Never commit secrets or API keys
      - Always handle errors explicitly — no silent failures -->
+
+## Prototype-first delivery (until the fully featured MVP)
+
+Common Understanding has no users and one Azure instance, used for development. Optimize for speed and cost: implement the smallest working end-to-end slice now, reuse the existing stack, and tolerate churn in disposable prototype data. Do not make unrelated upgrades, polish, staging, load tests, broad suites, elaborate gates, or full local-plus-Azure verification prerequisites. Run the smallest check that proves the change where it matters: for example, build the changed app and click through the new flow once on the existing Azure instance if deploying, rather than rehearsing the same flow locally and again in Azure. Use an existing developer account and a throwaway record when a write is needed; do not build dedicated fixtures or seed infrastructure without a concrete need. Preserve basic access controls and secrets, and keep destructive changes confined to known in-scope data. Revisit heavier processes after the fully featured MVP or when a concrete risk justifies them.
 
 ## Commands
 <!-- The exact commands needed to work on this project.

@@ -1,0 +1,17 @@
+@model IReadOnlyList<CommonUnderstanding.Models.CommunityAction.EconomyCatalog.ChainModel>
+@{
+    ViewData["Title"] = "Industrial supply chains";
+}
+<partial name="_EconomyNavigation" />
+<h1>Canadian industrial supply chains</h1>
+<p>The original planning catalog traces five chains from inputs to end use. The targets are scenario assumptions, not funded jobs or current placements.</p>
+@foreach (var chain in Model)
+{
+    <section class="card mb-3">
+        <div class="card-body">
+            <h2 class="h4"><a asp-action="SupplyChain" asp-route-code="@chain.Code">@chain.Name</a></h2>
+            <p>@chain.Description</p>
+            <p class="mb-0">@string.Join(" → ", chain.Segments.Keys) · @chain.Segments.Values.Sum().ToString("N0") target positions</p>
+        </div>
+    </section>
+}

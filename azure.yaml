@@ -17,4 +17,4 @@ services:
       postdeploy:
         windows:
           shell: pwsh
-          run: ./infra/scripts/ConfigureExistingAppSearch.ps1
+          run: ..\infra\scripts\ConfigureExistingAppSearch.ps1

@@ -1,0 +1,30 @@
+@model CommonUnderstanding.Models.CommunityAction.ViabilityScenario
+@{
+    ViewData["Title"] = "Economic viability analysis";
+    var priorities = new[] { "Essential", "Critical", "Important", "Supporting" };
+}
+<partial name="_EconomyNavigation" />
+<h1>Economic viability analysis</h1>
+<p>Explore the original 88 profession requirements across four priority levels. Targets scale the original staffing assumptions to the scenario population; they are planning estimates, not current staffing or vacancies.</p>
+<form asp-action="Viability" method="get" class="mb-4">
+    <label for="population" class="form-label">Planning population</label>
+    <input id="population" name="population" type="number" min="1000" max="1000000" value="@Model.Population" required />
+    <button type="submit" class="btn btn-primary btn-sm">Recalculate</button>
+</form>
+@foreach (var priority in priorities)
+{
+    var rows = Model.Professions.Where(profession => profession.Priority == priority).ToList();
+    <h2>@priority</h2>
+    <p>@rows.Count professions; @rows.Sum(row => Model.Population * row.PerThousand / 1000).ToString("N0") target positions.</p>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th scope="col">Profession</th><th scope="col">Sector</th><th scope="col">Typical roles</th><th scope="col">Per 1,000</th><th scope="col">Target</th></tr></thead>
+            <tbody>
+            @foreach (var row in rows)
+            {
+                <tr><th scope="row">@row.Name</th><td>@row.Category</td><td>@row.Description</td><td>@row.PerThousand</td><td>@((Model.Population * row.PerThousand / 1000).ToString("N0"))</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

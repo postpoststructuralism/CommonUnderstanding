@@ -1,0 +1,35 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model TransitionIntake
+@{
+    ViewData["Title"] = "Your starter plan";
+}
+<a asp-action="Transition">Edit my intake</a>
+<h1>Your starter plan</h1>
+<p>Your intake is saved. These are suggested next steps, not job matches or an eligibility decision.</p>
+<ol>
+    @if (Model.Situation is WorkSituation.LostJob or WorkSituation.ReducedHours || Model.Urgency == WorkUrgency.Immediate)
+    {
+        <li>Check official employment support and income benefits in your region. If income is urgent, prioritize paid options and application deadlines before unpaid exchanges.</li>
+    }
+    else
+    {
+        <li>Set a timeframe for the change and write down the hours, pay and training you can realistically consider.</li>
+    }
+    <li>Choose two skills to lead with and write one concrete example of using each. Use them as search terms for roles beyond your last title.</li>
+    @if (Model.Remote)
+    {
+        <li>Include remote roles in your search and check timezone, equipment and location restrictions before applying.</li>
+    }
+    @if (Model.OpenToCooperatives || Model.OpenToTimeBanking)
+    {
+        <li>Use the <a asp-action="Economy">alternative economies guide</a> to explore @(Model.OpenToCooperatives && Model.OpenToTimeBanking ? "worker cooperatives and time banking" : Model.OpenToCooperatives ? "worker cooperatives" : "time banking"). Check whether the opportunity offers pay, ownership or an exchange of time.</li>
+    }
+</ol>
+<h2>Your skills to build on</h2>
+<p class="text-break" style="white-space: pre-wrap">@Model.Skills</p>
+@if (!string.IsNullOrWhiteSpace(Model.Interests))
+{
+    <h2>What you want to explore</h2>
+    <p class="text-break" style="white-space: pre-wrap">@Model.Interests</p>
+}
+<a asp-action="Index">Back to Community Action</a>

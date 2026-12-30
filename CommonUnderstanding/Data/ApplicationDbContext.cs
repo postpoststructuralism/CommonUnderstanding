@@ -125,6 +125,8 @@ public class ApplicationDbContext : DbContext
 
     // Account system (manually-managed, ADFS-ready)
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
+    public DbSet<Models.CommunityAction.ActionRequest> CommunityActionRequests => Set<Models.CommunityAction.ActionRequest>();
+    public DbSet<Models.CommunityAction.TransitionIntake> CommunityActionIntakes => Set<Models.CommunityAction.TransitionIntake>();
     public DbSet<AiUsageCounter> AiUsageCounters => Set<AiUsageCounter>();
 
     // Pluggable reference frameworks
@@ -205,6 +207,14 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Models.CommunityAction.ActionResponse>(entity =>
+        {
+            entity.ToTable("CommunityActionResponses");
+            entity.HasKey(response => new { response.RequestId, response.AccountId });
+        });
+        modelBuilder.Entity<Models.CommunityAction.ActionRequest>()
+            .HasMany(request => request.Responses).WithOne().HasForeignKey(response => response.RequestId);
 
         modelBuilder.Entity<ReviewProject>(entity =>
         {

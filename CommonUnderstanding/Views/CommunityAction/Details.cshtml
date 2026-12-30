@@ -1,0 +1,60 @@
+@using System.Security.Claims
+@model CommonUnderstanding.Models.CommunityAction.ActionRequest
+@{
+    ViewData["Title"] = Model.Title;
+    var isOwner = User.FindFirst(ClaimTypes.NameIdentifier)?.Value == Model.OwnerId;
+    var isOpen = !Model.Closed && Model.AcceptedAccountId is null;
+}
+<a asp-action="Index">Back to Community Action</a>
+<h1>@Model.Title</h1>
+<p><strong>Status:</strong> @Model.Status</p>
+@if (Model.Location is not null)
+{
+    <p><strong>Location:</strong> @Model.Location</p>
+}
+<p class="text-break" style="white-space: pre-wrap">@Model.Description</p>
+@if (TempData["CommunityActionError"] is string message)
+{
+    <p class="alert alert-warning" role="status">@message</p>
+}
+@if (isOwner)
+{
+    <h2>Responses</h2>
+    @if (Model.Responses.Count == 0)
+    {
+        <p>No responses yet.</p>
+    }
+    @foreach (var response in Model.Responses)
+    {
+        <div class="mb-2">
+            @response.DisplayName
+            @if (response.AccountId == Model.AcceptedAccountId)
+            {
+                <strong>Accepted</strong>
+            }
+            else if (isOpen)
+            {
+                <form class="d-inline" asp-action="Accept" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" name="responderId" value="@response.AccountId" />
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Accept</button>
+                </form>
+            }
+        </div>
+    }
+    @if (!Model.Closed)
+    {
+        <form asp-action="Close" asp-route-id="@Model.Id" method="post">
+            <button class="btn btn-outline-secondary" type="submit">Close request</button>
+        </form>
+    }
+}
+else if (Model.Responses.Count > 0)
+{
+    <p>@(Model.Responses[0].AccountId == Model.AcceptedAccountId ? "Your offer was accepted." : "You offered to help.")</p>
+}
+else if (isOpen)
+{
+    <form asp-action="Respond" asp-route-id="@Model.Id" method="post">
+        <button class="btn btn-primary" type="submit">Offer to help</button>
+    </form>
+}

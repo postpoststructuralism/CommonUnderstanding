@@ -1,0 +1,31 @@
+@model CommonUnderstanding.Models.CommunityAction.NetworkNodeDetail
+@{
+    ViewData["Title"] = Model.Node.Name;
+}
+<partial name="_EconomyNavigation" />
+<h1>@Model.Node.Name</h1>
+<p class="text-muted">@Model.Node.Kind · Planning example</p>
+<p>@Model.Node.Description</p>
+<h2>Parent organization</h2>
+@if (Model.Parent is { } parent)
+{
+    <p><a asp-action="Node" asp-route-slug="@parent.Slug">@parent.Name</a></p>
+}
+else
+{
+    <p>No parent in this example.</p>
+}
+<h2>Community nodes</h2>
+@if (Model.Children.Count == 0)
+{
+    <p>No child nodes in this example.</p>
+}
+else
+{
+    <ul>
+        @foreach (var child in Model.Children)
+        {
+            <li><a asp-action="Node" asp-route-slug="@child.Slug">@child.Name</a> — @child.Kind</li>
+        }
+    </ul>
+}

@@ -1,0 +1,17 @@
+@model CommonUnderstanding.Models.CommunityAction.EconomyCatalog.ChainModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+<partial name="_EconomyNavigation" />
+<h1>@Model.Name</h1>
+<p>@Model.Description</p>
+<p>These are planning targets. Current employment and industrial job ladder data have not been imported.</p>
+<table class="table">
+    <thead><tr><th scope="col">Stage</th><th scope="col">Target positions</th></tr></thead>
+    <tbody>
+    @foreach (var segment in Model.Segments)
+    {
+        <tr><th scope="row">@segment.Key</th><td>@segment.Value.ToString("N0")</td></tr>
+    }
+    </tbody>
+</table>

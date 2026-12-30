@@ -1,0 +1,24 @@
+@model CommonUnderstanding.Models.CommunityAction.ActionRequestInput
+@{
+    ViewData["Title"] = "Post a request";
+}
+<h1>Post a request</h1>
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label class="form-label" asp-for="Title"></label>
+        <input class="form-control" asp-for="Title" maxlength="120" required />
+        <span class="text-danger" asp-validation-for="Title"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Description"></label>
+        <textarea class="form-control" asp-for="Description" rows="5" maxlength="2000" required></textarea>
+        <span class="text-danger" asp-validation-for="Description"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Location">General location (optional)</label>
+        <input class="form-control" asp-for="Location" maxlength="120" />
+        <span class="text-danger" asp-validation-for="Location"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Post request</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

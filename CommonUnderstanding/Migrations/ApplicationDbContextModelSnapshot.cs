@@ -367,6 +367,111 @@ namespace CommonUnderstanding.Migrations
                     b.ToTable("CommonUnderstandingNodes");
                 });
 
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.ActionRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AcceptedAccountId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<bool>("Closed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CommunityActionRequests");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.ActionResponse", b =>
+                {
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("RequestId", "AccountId");
+
+                    b.ToTable("CommunityActionResponses", (string)null);
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.TransitionIntake", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Interests")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("OpenToCooperatives")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OpenToTimeBanking")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PreviousRole")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("Remote")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Situation")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Skills")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Urgency")
+                        .HasColumnType("int");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("CommunityActionIntakes");
+                });
+
             modelBuilder.Entity("CommonUnderstanding.Models.ConceptualSchema", b =>
                 {
                     b.Property<int>("Id")
@@ -3717,6 +3822,15 @@ namespace CommonUnderstanding.Migrations
                     b.Navigation("TargetNode");
                 });
 
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.ActionResponse", b =>
+                {
+                    b.HasOne("CommonUnderstanding.Models.CommunityAction.ActionRequest", null)
+                        .WithMany("Responses")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CommonUnderstanding.Models.DialecticalSynthesis", b =>
                 {
                     b.HasOne("CommonUnderstanding.Models.UnderstandingNode", "SynthesisNode")
@@ -4276,6 +4390,11 @@ namespace CommonUnderstanding.Migrations
                     b.Navigation("InboundEdges");
 
                     b.Navigation("OutboundEdges");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.ActionRequest", b =>
+                {
+                    b.Navigation("Responses");
                 });
 
             modelBuilder.Entity("CommonUnderstanding.Models.ConceptualSchema", b =>

@@ -1,0 +1,684 @@
+{
+  "professions": [
+    {
+      "name": "Farmers & Crop Growers",
+      "category": "Food Production",
+      "description": "Organic farmers, permaculture designers, vertical farmers, seed savers",
+      "perThousand": 15,
+      "priority": "Essential"
+    },
+    {
+      "name": "Livestock & Animal Husbandry",
+      "category": "Food Production",
+      "description": "Ranchers, dairy farmers, poultry workers, beekeepers, animal welfare",
+      "perThousand": 5,
+      "priority": "Essential"
+    },
+    {
+      "name": "Aquaculture & Fisheries",
+      "category": "Food Production",
+      "description": "Fish farmers, aquaponics, sustainable fishing, seaweed cultivation",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Food Processors & Preservers",
+      "category": "Food Production",
+      "description": "Bakers, butchers, canners, fermentation specialists, meal preparation",
+      "perThousand": 8,
+      "priority": "Essential"
+    },
+    {
+      "name": "Nutritionists & Food Scientists",
+      "category": "Food Production",
+      "description": "Dietitians, food safety inspectors, nutrition educators",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Food Service Workers",
+      "category": "Food Production",
+      "description": "Chefs, cooks, food distributors, communal kitchen workers",
+      "perThousand": 12,
+      "priority": "Important"
+    },
+    {
+      "name": "Physicians & Surgeons",
+      "category": "Healthcare",
+      "description": "General practitioners, specialists, surgeons, medical researchers",
+      "perThousand": 4,
+      "priority": "Essential"
+    },
+    {
+      "name": "Nurses & Nurse Practitioners",
+      "category": "Healthcare",
+      "description": "RNs, LPNs, NPs, home health nurses, triage specialists",
+      "perThousand": 10,
+      "priority": "Essential"
+    },
+    {
+      "name": "Mental Health Professionals",
+      "category": "Healthcare",
+      "description": "Therapists, psychologists, counselors, trauma specialists, peer support",
+      "perThousand": 6,
+      "priority": "Essential"
+    },
+    {
+      "name": "Allied Health Workers",
+      "category": "Healthcare",
+      "description": "Physical therapists, occupational therapists, speech therapists, medical assistants",
+      "perThousand": 8,
+      "priority": "Critical"
+    },
+    {
+      "name": "Dentists & Dental Hygienists",
+      "category": "Healthcare",
+      "description": "Dentists, orthodontists, dental assistants, oral surgeons",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Pharmacists & Herbalists",
+      "category": "Healthcare",
+      "description": "Pharmacists, pharmacy technicians, herbalists, traditional medicine practitioners",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Emergency Medical Services",
+      "category": "Healthcare",
+      "description": "Paramedics, EMTs, emergency dispatchers, first responders",
+      "perThousand": 4,
+      "priority": "Essential"
+    },
+    {
+      "name": "Public Health Workers",
+      "category": "Healthcare",
+      "description": "Epidemiologists, health educators, sanitation inspectors, community health workers",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Architects & Building Designers",
+      "category": "Housing",
+      "description": "Architects, passive house designers, ecological builders, accessibility specialists",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Structural Engineers",
+      "category": "Housing",
+      "description": "Civil engineers, structural engineers, seismic specialists",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Carpenters & Woodworkers",
+      "category": "Housing",
+      "description": "Framers, finish carpenters, cabinetmakers, timber framers",
+      "perThousand": 8,
+      "priority": "Essential"
+    },
+    {
+      "name": "Masons & Concrete Workers",
+      "category": "Housing",
+      "description": "Bricklayers, stonemasons, concrete workers, tilers",
+      "perThousand": 5,
+      "priority": "Essential"
+    },
+    {
+      "name": "Electricians",
+      "category": "Housing",
+      "description": "Residential electricians, industrial electricians, solar installers",
+      "perThousand": 6,
+      "priority": "Essential"
+    },
+    {
+      "name": "Plumbers & Pipefitters",
+      "category": "Housing",
+      "description": "Plumbers, pipefitters, HVAC technicians, gas fitters",
+      "perThousand": 5,
+      "priority": "Essential"
+    },
+    {
+      "name": "Roofers & Insulators",
+      "category": "Housing",
+      "description": "Roofers, insulation specialists, weatherproofing, green roof installers",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Painters & Finishers",
+      "category": "Housing",
+      "description": "Painters, plasterers, drywall installers, natural building finishers",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Building Maintenance",
+      "category": "Housing",
+      "description": "General maintenance, handyworkers, building superintendents, repair technicians",
+      "perThousand": 8,
+      "priority": "Important"
+    },
+    {
+      "name": "Solar Energy Technicians",
+      "category": "Energy",
+      "description": "Solar panel installers, PV system designers, solar thermal specialists",
+      "perThousand": 4,
+      "priority": "Essential"
+    },
+    {
+      "name": "Wind Energy Technicians",
+      "category": "Energy",
+      "description": "Wind turbine technicians, wind farm operators, blade repair",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Energy Storage Specialists",
+      "category": "Energy",
+      "description": "Battery technicians, energy storage system designers, grid storage operators",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Grid & Power Distribution",
+      "category": "Energy",
+      "description": "Grid operators, microgrid designers, power distribution technicians",
+      "perThousand": 3,
+      "priority": "Essential"
+    },
+    {
+      "name": "Energy Efficiency Specialists",
+      "category": "Energy",
+      "description": "Energy auditors, efficiency consultants, weatherization specialists",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Alternative Energy Workers",
+      "category": "Energy",
+      "description": "Biogas technicians, hydroelectric operators, geothermal specialists",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Water Treatment Operators",
+      "category": "Water & Sanitation",
+      "description": "Water purification, filtration systems, quality testing",
+      "perThousand": 2,
+      "priority": "Essential"
+    },
+    {
+      "name": "Wastewater Management",
+      "category": "Water & Sanitation",
+      "description": "Sewage treatment, greywater systems, septic maintenance",
+      "perThousand": 2,
+      "priority": "Essential"
+    },
+    {
+      "name": "Waste Management Workers",
+      "category": "Water & Sanitation",
+      "description": "Sanitation workers, recycling processors, composters",
+      "perThousand": 4,
+      "priority": "Essential"
+    },
+    {
+      "name": "Environmental Remediation",
+      "category": "Water & Sanitation",
+      "description": "Hazmat specialists, pollution cleanup, soil restoration",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Early Childhood Educators",
+      "category": "Education",
+      "description": "Preschool teachers, early learning facilitators, play-based educators",
+      "perThousand": 8,
+      "priority": "Essential"
+    },
+    {
+      "name": "Primary & Secondary Teachers",
+      "category": "Education",
+      "description": "K-12 teachers, special education, learning support",
+      "perThousand": 12,
+      "priority": "Essential"
+    },
+    {
+      "name": "Higher Education Faculty",
+      "category": "Education",
+      "description": "University professors, vocational instructors, researchers",
+      "perThousand": 4,
+      "priority": "Critical"
+    },
+    {
+      "name": "Skills & Trade Instructors",
+      "category": "Education",
+      "description": "Apprenticeship coordinators, technical trainers, workshop leaders",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Librarians & Archivists",
+      "category": "Education",
+      "description": "Librarians, knowledge curators, information specialists, local historians",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Childcare Workers",
+      "category": "Care Services",
+      "description": "Daycare providers, nannies, after-school care, family support",
+      "perThousand": 15,
+      "priority": "Essential"
+    },
+    {
+      "name": "Elder Care Workers",
+      "category": "Care Services",
+      "description": "Senior care, assisted living, home care, hospice workers",
+      "perThousand": 12,
+      "priority": "Essential"
+    },
+    {
+      "name": "Disability Support Workers",
+      "category": "Care Services",
+      "description": "Personal support workers, accessibility coordinators, assistive technology",
+      "perThousand": 8,
+      "priority": "Essential"
+    },
+    {
+      "name": "Social Workers",
+      "category": "Care Services",
+      "description": "Community social workers, case managers, crisis intervention",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Software Engineers",
+      "category": "Technology",
+      "description": "Full-stack developers, systems programmers, app developers",
+      "perThousand": 8,
+      "priority": "Critical"
+    },
+    {
+      "name": "IT & Network Specialists",
+      "category": "Technology",
+      "description": "Network admins, cybersecurity, systems administrators",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Hardware Technicians",
+      "category": "Technology",
+      "description": "Computer repair, electronics technicians, device maintenance",
+      "perThousand": 4,
+      "priority": "Critical"
+    },
+    {
+      "name": "Data & AI Specialists",
+      "category": "Technology",
+      "description": "Data scientists, AI ethics specialists, machine learning engineers",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Machinists & Tool Makers",
+      "category": "Manufacturing",
+      "description": "CNC operators, precision machinists, tool and die makers",
+      "perThousand": 6,
+      "priority": "Critical"
+    },
+    {
+      "name": "Welders & Metal Fabricators",
+      "category": "Manufacturing",
+      "description": "Welders, sheet metal workers, blacksmiths, metal artists",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Textile & Garment Workers",
+      "category": "Manufacturing",
+      "description": "Tailors, seamstresses, textile workers, fiber artists, natural dyers",
+      "perThousand": 8,
+      "priority": "Important"
+    },
+    {
+      "name": "3D Printing & Advanced Manufacturing",
+      "category": "Manufacturing",
+      "description": "Additive manufacturing technicians, prototyping specialists",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "General Manufacturing",
+      "category": "Manufacturing",
+      "description": "Assembly workers, quality control, production coordinators",
+      "perThousand": 10,
+      "priority": "Critical"
+    },
+    {
+      "name": "Public Transit Operators",
+      "category": "Transportation",
+      "description": "Bus drivers, train operators, transit coordinators",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Logistics & Supply Chain",
+      "category": "Transportation",
+      "description": "Warehouse workers, inventory managers, distribution coordinators",
+      "perThousand": 6,
+      "priority": "Critical"
+    },
+    {
+      "name": "Vehicle Mechanics",
+      "category": "Transportation",
+      "description": "Auto mechanics, bicycle repair, EV technicians, fleet maintenance",
+      "perThousand": 4,
+      "priority": "Critical"
+    },
+    {
+      "name": "Freight & Delivery",
+      "category": "Transportation",
+      "description": "Truck drivers, delivery workers, cargo handlers",
+      "perThousand": 5,
+      "priority": "Important"
+    },
+    {
+      "name": "Journalists & Writers",
+      "category": "Communications",
+      "description": "Reporters, editors, documentary makers, community radio",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Media Production",
+      "category": "Communications",
+      "description": "Videographers, audio engineers, producers, broadcast technicians",
+      "perThousand": 4,
+      "priority": "Important"
+    },
+    {
+      "name": "Graphic Designers",
+      "category": "Communications",
+      "description": "Visual designers, UI/UX designers, illustrators",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Telecommunications",
+      "category": "Communications",
+      "description": "Network technicians, fiber optic installers, communications infrastructure",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Visual Artists",
+      "category": "Arts & Culture",
+      "description": "Painters, sculptors, ceramicists, muralists, public artists",
+      "perThousand": 5,
+      "priority": "Important"
+    },
+    {
+      "name": "Performing Artists",
+      "category": "Arts & Culture",
+      "description": "Musicians, dancers, actors, performance artists, cultural workers",
+      "perThousand": 6,
+      "priority": "Important"
+    },
+    {
+      "name": "Cultural Workers",
+      "category": "Arts & Culture",
+      "description": "Museum curators, cultural coordinators, heritage preservationists",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Arts Educators",
+      "category": "Arts & Culture",
+      "description": "Music teachers, art instructors, drama coaches, creative facilitators",
+      "perThousand": 4,
+      "priority": "Important"
+    },
+    {
+      "name": "Democratic Coordinators",
+      "category": "Governance",
+      "description": "Assembly facilitators, consensus builders, democratic process coordinators",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Administrative Workers",
+      "category": "Governance",
+      "description": "Record keepers, coordinators, clerks, scheduling, communications",
+      "perThousand": 8,
+      "priority": "Critical"
+    },
+    {
+      "name": "Legal Workers",
+      "category": "Governance",
+      "description": "Lawyers, paralegals, mediators, restorative justice practitioners",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Financial Coordinators",
+      "category": "Governance",
+      "description": "Accountants, bookkeepers, cooperative finance, community support coordinators",
+      "perThousand": 4,
+      "priority": "Critical"
+    },
+    {
+      "name": "Community Safety Workers",
+      "category": "Safety & Security",
+      "description": "Conflict resolution, de-escalation specialists, community peacekeepers",
+      "perThousand": 5,
+      "priority": "Critical"
+    },
+    {
+      "name": "Firefighters",
+      "category": "Safety & Security",
+      "description": "Firefighters, fire prevention, wildfire management",
+      "perThousand": 4,
+      "priority": "Essential"
+    },
+    {
+      "name": "Search & Rescue",
+      "category": "Safety & Security",
+      "description": "Emergency response, wilderness rescue, disaster coordination",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Cybersecurity Specialists",
+      "category": "Safety & Security",
+      "description": "Network security, data protection, privacy advocates",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Scientific Researchers",
+      "category": "Research & Innovation",
+      "description": "Biologists, chemists, physicists, materials scientists",
+      "perThousand": 4,
+      "priority": "Critical"
+    },
+    {
+      "name": "Social Science Researchers",
+      "category": "Research & Innovation",
+      "description": "Sociologists, economists, anthropologists, policy researchers",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Applied Researchers",
+      "category": "Research & Innovation",
+      "description": "Agricultural research, engineering R&D, medical research",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Innovation Coordinators",
+      "category": "Research & Innovation",
+      "description": "Technology transfer, innovation hubs, maker spaces, open source coordinators",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Locksmiths & Security",
+      "category": "Specialized Services",
+      "description": "Locksmiths, safe technicians, access control systems",
+      "perThousand": 1,
+      "priority": "Supporting"
+    },
+    {
+      "name": "Landscapers & Groundskeepers",
+      "category": "Specialized Services",
+      "description": "Landscapers, arborists, urban foresters, ecological restoration",
+      "perThousand": 5,
+      "priority": "Important"
+    },
+    {
+      "name": "Pet & Animal Care",
+      "category": "Specialized Services",
+      "description": "Veterinarians, vet techs, animal care workers, pet services",
+      "perThousand": 2,
+      "priority": "Supporting"
+    },
+    {
+      "name": "Funeral & Death Care",
+      "category": "Specialized Services",
+      "description": "Funeral directors, death doulas, crematorium operators, green burial",
+      "perThousand": 1,
+      "priority": "Important"
+    },
+    {
+      "name": "Cleaning & Custodial",
+      "category": "Specialized Services",
+      "description": "Janitors, cleaners, facility maintenance, eco-cleaning specialists",
+      "perThousand": 10,
+      "priority": "Important"
+    },
+    {
+      "name": "Environmental Scientists",
+      "category": "Environment & Conservation",
+      "description": "Ecologists, climate scientists, conservation biologists",
+      "perThousand": 3,
+      "priority": "Critical"
+    },
+    {
+      "name": "Foresters & Land Stewards",
+      "category": "Environment & Conservation",
+      "description": "Forest managers, land stewards, indigenous land practices",
+      "perThousand": 3,
+      "priority": "Important"
+    },
+    {
+      "name": "Wildlife & Habitat Workers",
+      "category": "Environment & Conservation",
+      "description": "Wildlife biologists, habitat restoration, species conservation",
+      "perThousand": 2,
+      "priority": "Important"
+    },
+    {
+      "name": "Climate Adaptation Specialists",
+      "category": "Environment & Conservation",
+      "description": "Climate resilience planning, adaptation coordinators, disaster preparedness",
+      "perThousand": 2,
+      "priority": "Critical"
+    },
+    {
+      "name": "Retail Workers",
+      "category": "Retail & Services",
+      "description": "Store clerks, cooperative retail, community markets, inventory",
+      "perThousand": 15,
+      "priority": "Supporting"
+    },
+    {
+      "name": "Hospitality Workers",
+      "category": "Retail & Services",
+      "description": "Hotel staff, guest services, event coordinators, community spaces",
+      "perThousand": 8,
+      "priority": "Supporting"
+    },
+    {
+      "name": "Baristas & Service Workers",
+      "category": "Retail & Services",
+      "description": "Café workers, baristas, community space facilitators",
+      "perThousand": 6,
+      "priority": "Supporting"
+    },
+    {
+      "name": "Recreation & Fitness",
+      "category": "Retail & Services",
+      "description": "Fitness instructors, recreation coordinators, sports coaches, wellness facilitators",
+      "perThousand": 5,
+      "priority": "Supporting"
+    }
+  ],
+  "chains": [
+    {
+      "code": "CriticalMineralsToBattery",
+      "name": "Critical Minerals to Battery",
+      "description": "Mining → Refining → Cell Manufacturing → Pack Assembly → EVs / Grid Storage",
+      "segments": {
+        "Mining": 4200,
+        "Refining": 3100,
+        "Cell Manufacturing": 5800,
+        "Pack Assembly": 4500,
+        "EVs/Grid Integration": 2000,
+        "Recycling": 1200
+      }
+    },
+    {
+      "code": "EnergyRefining",
+      "name": "Energy Refining & Clean Fuels",
+      "description": "Extraction → Refining → Clean Fuel Production → Distribution → End Use",
+      "segments": {
+        "Extraction": 6000,
+        "Refining": 5500,
+        "Clean Fuel Production": 3200,
+        "Distribution": 2800,
+        "End Use": 1500
+      }
+    },
+    {
+      "code": "SteelToInfrastructure",
+      "name": "Steel to Infrastructure & Defence",
+      "description": "Iron Ore → Steelmaking → Fabrication → Infrastructure / Shipbuilding / Defence",
+      "segments": {
+        "Iron Ore": 2800,
+        "Steelmaking": 6200,
+        "Fabrication": 5000,
+        "Infrastructure": 8000,
+        "Shipbuilding": 2400,
+        "Defence": 3500
+      }
+    },
+    {
+      "code": "CleanEnergyEquipment",
+      "name": "Clean Energy Equipment Manufacturing",
+      "description": "Materials → Component Mfg → Assembly → Installation → Maintenance",
+      "segments": {
+        "Materials": 1800,
+        "Component Manufacturing": 3500,
+        "Assembly": 4200,
+        "Installation": 6000,
+        "Maintenance": 2500
+      }
+    },
+    {
+      "code": "ForestryBioeconomy",
+      "name": "Forestry to Bioeconomy",
+      "description": "Sustainable Harvest → Lumber/Pulp → Mass Timber → Bio-materials → Circular Products",
+      "segments": {
+        "Sustainable Harvest": 7500,
+        "Lumber/Pulp": 6000,
+        "Mass Timber": 2500,
+        "Bio-materials": 1800,
+        "Circular Products": 900
+      }
+    }
+  ]
+}

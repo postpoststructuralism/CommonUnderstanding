@@ -181,7 +181,7 @@
 
                     <!-- PRIVATE ZONE: Resources -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle @(new[]{"Reference","WidgetPage"}.Contains(ViewContext.RouteData.Values["controller"]?.ToString()) ? "active" : "")"
+                        <a class="nav-link dropdown-toggle @(new[]{"Reference","WidgetPage","CommunityAction"}.Contains(ViewContext.RouteData.Values["controller"]?.ToString()) ? "active" : "")"
                            href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-grid"></i> Resources
                         </a>
@@ -189,6 +189,11 @@
                             <li>
                                 <a class="dropdown-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reference" ? "active" : "")" asp-controller="Reference" asp-action="Index">
                                     <i class="bi bi-book me-2"></i>Reference Library
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item @(currentController == "CommunityAction" ? "active" : "")" asp-controller="CommunityAction" asp-action="Index">
+                                    <i class="bi bi-people me-2"></i>Community Action
                                 </a>
                             </li>
                             <li>

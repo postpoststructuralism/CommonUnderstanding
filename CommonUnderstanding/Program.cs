@@ -50,6 +50,7 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNEC
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<CommunityActionService>();
 builder.Services.AddSingleton<CommonUnderstanding.Services.News.WorldEventsSnapshot>();
 builder.Services.AddScoped<CommonUnderstanding.Services.News.PersonalEventMap>();
 builder.Services.AddScoped<CommonUnderstanding.Services.News.BriefingPreferenceStore>();
