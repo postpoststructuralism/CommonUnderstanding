@@ -1,0 +1,114 @@
+.economic-node {
+    max-width: 74rem;
+    margin-inline: auto;
+    color: var(--cu-text-dark, #17202f);
+}
+
+.economic-node-path .breadcrumb {
+    margin-bottom: .75rem;
+    font-size: .85rem;
+}
+
+.economic-node-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: clamp(.9rem, 2.3vw, 1.6rem);
+    color: #fff;
+    background: linear-gradient(110deg, #172637, #174e4a);
+    border-radius: 1rem;
+}
+
+.economic-node-header h1 {
+    color: inherit;
+    font-size: clamp(1.9rem, 4vw, 3.15rem);
+    line-height: 1.08;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.economic-node-eyebrow {
+    margin: 0 0 .3rem;
+    color: #d1ebe5;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.economic-node-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.economic-node-metrics a {
+    display: grid;
+    min-width: 7rem;
+    padding: .35rem .7rem;
+    color: #fff;
+    border: 1px solid #9ac6bb;
+    border-radius: .6rem;
+}
+
+.economic-node-metrics a:hover { background: #25655e; }
+.economic-node-metrics strong { font-size: 1.4rem; line-height: 1.2; }
+.economic-node-metrics span { font-size: .78rem; text-decoration: underline; }
+.economic-node-views { gap: .2rem .65rem; border-bottom: 1px solid #bfcac6; }
+.economic-node-views .nav-link { padding: .55rem .4rem .4rem; color: #244740; border-bottom: 3px solid transparent; }
+.economic-node-views .nav-link.active { color: #173a34; border-bottom-color: #0f766e; font-weight: 700; }
+.economic-node-notice { color: #4f5963; font-size: .85rem; margin-bottom: .7rem; }
+.economic-node-section-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; margin-bottom: .55rem; }
+.economic-node-section-heading h2 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); margin: 0; }
+.economic-node-section-heading a { text-decoration: underline; }
+
+.economic-node-decisions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: .65rem;
+}
+
+.economic-node-decision {
+    padding: .75rem 1rem;
+    border: 1px solid #ccd8d2;
+    border-inline-start: .25rem solid #0f766e;
+    border-radius: .65rem;
+    background: #fff;
+}
+
+.economic-node-decision dt, .economic-node-decision dd { width: auto; }
+.economic-node-decision dt { font-size: 1.12rem; margin-bottom: .2rem; }
+.economic-node-decision dd { margin-bottom: 0 !important; }
+.economic-node-decision dd strong { display: block; margin-bottom: .3rem; color: #245b51; font-size: .85rem; }
+
+.economic-hierarchy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.economic-branch {
+    --branch-accent: #245b51;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    background: #fff;
+    border: 1px solid #d1d9d5;
+    border-top: .25rem solid var(--branch-accent);
+    border-radius: .8rem;
+}
+
+.economic-branch--places { grid-column: 1 / -1; }
+.economic-branch--labour { --branch-accent: #405882; }
+.economic-branch--cooperative { --branch-accent: #725023; }
+.economic-branch--independent { --branch-accent: #654976; }
+.economic-branch-label { color: var(--branch-accent); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .4rem; }
+.economic-branch-label .bi { margin-inline-end: .3rem; }
+.economic-branch a { text-decoration: underline; text-underline-offset: .15em; }
+.economic-branch-tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.economic-branch-tree > li { padding: .65rem .75rem; border-inline-start: 2px solid var(--branch-accent); background: #f7f8f7; }
+.economic-branch-tree .bi { color: var(--branch-accent); }
+.economic-branch-kind { display: block; padding-inline-start: 1.25rem; color: #4f5963; font-size: .85rem; }
+.economic-branch-tree details { margin: .3rem 0 0 1.25rem; font-size: .9rem; }
+.economic-branch-tree details ul { padding-inline-start: .7rem; list-style: none; }

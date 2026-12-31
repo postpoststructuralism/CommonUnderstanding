@@ -51,6 +51,8 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNEC
 builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CommunityActionService>();
+builder.Services.AddScoped<NodePlanningService>();
+builder.Services.AddScoped<EconomicNodeNetworkService>();
 builder.Services.AddScoped<TransitionAdviser>();
 builder.Services.AddSingleton<TransitionJobBoardService>();
 builder.Services.AddHttpClient(nameof(TransitionJobBoardService), TransitionJobBoardService.ConfigureClient)

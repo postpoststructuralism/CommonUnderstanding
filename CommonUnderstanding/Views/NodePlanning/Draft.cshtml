@@ -1,0 +1,52 @@
+@model CommonUnderstanding.Models.CommunityAction.NodeDraft
+@{
+    ViewData["Title"] = Model.Profile.Name;
+}
+<a asp-action="Index">Back to economic nodes</a>
+<h1>@Model.Profile.Name</h1>
+<p><strong>Private draft.</strong> @(Model.CanEdit ? "You can save what you know and return to finish later." : "You can view this draft but can't change it.")</p>
+<p>These draft details aren't shared in the directory. Recording a need or contribution doesn't commit anyone's time or resources.</p>
+@if (TempData["NodeDraftSaved"] is true)
+{
+    <p class="alert alert-success" role="status">Draft saved.</p>
+}
+@if (Model.CanEdit)
+{
+    <form asp-action="Draft" asp-route-id="@Model.Id" method="post" class="mb-4">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <label asp-for="Profile.Name" class="form-label">Group name</label>
+        <input asp-for="Profile.Name" class="form-control mb-3" required />
+        <p>Everything below is optional.</p>
+        <label asp-for="Profile.Purpose" class="form-label">What is your group here to do?</label>
+        <textarea asp-for="Profile.Purpose" class="form-control mb-3" rows="2"></textarea>
+        <label asp-for="Profile.AreaServed" class="form-label">Where does your group work?</label>
+        <p class="form-text" id="area-hint">A neighbourhood, town, or region is enough. Leave blank if your group isn't tied to a place.</p>
+        <input asp-for="Profile.AreaServed" class="form-control mb-3" aria-describedby="area-hint" />
+        <label asp-for="Profile.Themes" class="form-label">What areas of work bring you together?</label>
+        <input asp-for="Profile.Themes" class="form-control mb-3" placeholder="For example, baking, local food, or training" />
+        <label asp-for="Profile.Needs" class="form-label">What could your group use?</label>
+        <textarea asp-for="Profile.Needs" class="form-control mb-3" rows="2"></textarea>
+        <label asp-for="Profile.Contributions" class="form-label">What could your group contribute?</label>
+        <textarea asp-for="Profile.Contributions" class="form-control mb-3" rows="2"></textarea>
+        <button type="submit" class="btn btn-primary">Save draft</button>
+    </form>
+}
+else
+{
+    <dl>
+        <dt>Purpose</dt><dd>@(Model.Profile.Purpose ?? "Not added yet")</dd>
+        <dt>Area served</dt><dd>@(Model.Profile.AreaServed ?? "Not added yet")</dd>
+        <dt>Areas of work</dt><dd>@(Model.Profile.Themes ?? "Not added yet")</dd>
+        <dt>Needs</dt><dd>@(Model.Profile.Needs ?? "Not added yet")</dd>
+        <dt>Possible contributions</dt><dd>@(Model.Profile.Contributions ?? "Not added yet")</dd>
+    </dl>
+}
+<h2>Work planning</h2>
+<p>Use a separate work plan when you're ready to organize activities for this node.</p>
+<p><a class="btn btn-outline-primary" asp-action="Workspace" asp-route-id="@Model.Id">Open work plan</a></p>
+@if (Model.CanEdit)
+{
+    <h2>Find and connect with other nodes</h2>
+    <p>Choose what to list separately from your private draft.</p>
+    <p><a class="btn btn-outline-primary" asp-controller="EconomicNodeNetwork" asp-action="Connections" asp-route-id="@Model.Id">Manage listing and connections</a></p>
+}

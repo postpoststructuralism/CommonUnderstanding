@@ -1,0 +1,23 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model CoverageSlot
+@{
+    var status = Model.Decision?.Status switch
+    {
+        ServicePlanningStatus.Local => "Planned locally in this example",
+        ServicePlanningStatus.Shared => "Shared through a node in this example",
+        ServicePlanningStatus.ExistingProvider => "Existing provider in this example",
+        ServicePlanningStatus.NotPractical => "Not practical for this node in this example",
+        _ => "Not assessed"
+    };
+}
+<dt class="col-sm-4">@Model.Item.Name @if (!Model.Item.Essential) { <small>(optional)</small> }</dt>
+<dd class="col-sm-8 mb-3">
+    <strong>@status</strong>
+    @if (Model.ProvidingNode is { } provider)
+    {
+        <div>Providing node: <a class="text-decoration-underline" asp-action="Node" asp-route-slug="@provider.Slug">@provider.Name</a></div>
+        <div>Areas in scope: @string.Join(", ", Model.CoveredNodes.Select(node => node.Name))</div>
+    }
+    @if (Model.Decision?.Provider is { } existing) { <div>@existing</div> }
+    @if (Model.Decision is { } decision) { <div>@decision.Note</div> }
+</dd>

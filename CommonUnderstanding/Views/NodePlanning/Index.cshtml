@@ -1,0 +1,23 @@
+@model IReadOnlyList<CommonUnderstanding.Models.CommunityAction.PlanningNode>
+@{
+    ViewData["Title"] = "Economic nodes";
+}
+<a asp-controller="CommunityAction" asp-action="Index">Community Action home</a>
+<h1>Economic nodes</h1>
+<p>Build a profile for a group that wants to work together or with other groups. Start with a name and fill in the rest at your own pace. Drafts aren't listed in a directory.</p>
+<p><a class="btn btn-primary" asp-action="Create">Start a node draft</a></p>
+<p><a class="btn btn-outline-primary" asp-controller="EconomicNodeNetwork" asp-action="Directory">Find other nodes</a></p>
+<p><a class="text-decoration-underline" asp-controller="CommunityAction" asp-action="Network">Browse the seeded node network</a></p>
+@if (Model.Count == 0)
+{
+    <p>No node drafts yet.</p>
+}
+else
+{
+    <ul>
+    @foreach (var node in Model)
+    {
+        <li><a class="text-decoration-underline" asp-action="Draft" asp-route-id="@node.Id">@node.Name</a></li>
+    }
+    </ul>
+}

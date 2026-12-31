@@ -1,32 +1,199 @@
-@model CommonUnderstanding.Models.CommunityAction.NetworkNodeDetail
+@using CommonUnderstanding.Models.CommunityAction
+@model NetworkNodeDetail
 @{
     ViewData["Title"] = Model.Node.Name;
+    var view = ViewContext.HttpContext.Request.Query["view"].ToString();
+    var isServices = Model.Node.IsGeographic && view == "services";
+    var isStaffing = Model.Node.IsGeographic && view == "staffing";
+    var isOverview = !isServices && !isStaffing;
+    var coverage = Model.Node.IsGeographic
+        ? EssentialServicePlanning.For(Model.Node, Model.Ancestors, EssentialServicePlanning.MunicipalServices).ToArray()
+        : [];
+    var decisions = coverage.Where(slot => slot.Decision is not null).ToArray();
+    var serviceFilter = ViewContext.HttpContext.Request.Query["status"].ToString();
+    var filteredCoverage = serviceFilter switch
+    {
+        "decisions" => decisions,
+        "unassessed" => coverage.Where(slot => slot.Decision is null).ToArray(),
+        _ => coverage
+    };
+    var sectors = EconomyCatalog.Source.Professions.GroupBy(role => role.Category).OrderBy(group => group.Key).ToArray();
 }
-<partial name="_CommunityActionNavigation" />
-<a asp-action="Network">Back to community network examples</a>
-<h1>@Model.Node.Name</h1>
-<p class="text-muted">@Model.Node.Kind · Planning example</p>
-<p>@Model.Node.Description</p>
-<h2>Parent organization in this example</h2>
-@if (Model.Parent is { } parent)
-{
-    <p><a asp-action="Node" asp-route-slug="@parent.Slug">@parent.Name</a></p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/economic-node.css" asp-append-version="true" />
 }
-else
+<article class="economic-node">
+<nav aria-label="Node hierarchy" class="economic-node-path">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="text-decoration-underline" asp-action="Network">Economic node network</a></li>
+        @foreach (var ancestor in Model.Ancestors)
+        {
+            <li class="breadcrumb-item"><a class="text-decoration-underline" asp-action="Node" asp-route-slug="@ancestor.Slug">@ancestor.Name</a></li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">@Model.Node.Name</li>
+    </ol>
+</nav>
+<header class="economic-node-header">
+    <div>
+        <p class="economic-node-eyebrow">Planning example</p>
+        <h1>@Model.Node.Name</h1>
+        @if (!Model.Node.IsGeographic) { <p class="mb-0">@Model.Node.Description</p> }
+    </div>
+    <a class="btn btn-light" asp-action="Network" asp-route-view="map" asp-route-focus="@Model.Node.Slug">Explore node map</a>
+    @if (Model.Node.IsGeographic && isOverview)
+    {
+        <div class="economic-node-metrics" aria-label="Service planning summary">
+            <a asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="services" asp-route-status="decisions"><strong>@decisions.Length</strong><span>Example decisions</span></a>
+            <a asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="services" asp-route-status="unassessed"><strong>@(coverage.Length - decisions.Length)</strong><span>Not assessed</span></a>
+        </div>
+    }
+</header>
+@if (Model.Node.IsGeographic)
 {
-    <p>No parent in this example.</p>
+    <nav aria-label="Node views" class="nav economic-node-views mb-3">
+        <a class="nav-link @(isOverview ? "active" : "")" aria-current="@(isOverview ? "page" : null)" asp-action="Node" asp-route-slug="@Model.Node.Slug">Overview</a>
+        <a class="nav-link @(isServices ? "active" : "")" aria-current="@(isServices ? "page" : null)" asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="services">Services</a>
+        <a class="nav-link @(isStaffing ? "active" : "")" aria-current="@(isStaffing ? "page" : null)" asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="staffing">Sectors &amp; roles</a>
+        <a class="nav-link" asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-fragment="node-network">Network</a>
+    </nav>
 }
-<h2>Related nodes in this example</h2>
-@if (Model.Children.Count == 0)
+<p class="economic-node-notice">Planning examples only: not operating services or emergency contacts, and not current vacancies or commitments.</p>
+@if (Model.Node.IsGeographic && isOverview)
 {
-    <p>No child nodes in this example.</p>
+    <section class="mb-4">
+        <div class="economic-node-section-heading">
+            <h2>Economic coverage</h2>
+            <a asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="services">All @coverage.Length services <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        @if (decisions.Length == 0)
+        {
+            <p>No local, shared or provider arrangements have been entered for this example.</p>
+        }
+        else
+        {
+            <div class="economic-node-decisions">
+            @foreach (var slot in decisions)
+            {
+                <section class="economic-node-decision">
+                    <dl class="m-0"><partial name="_CoverageSlot" model="slot" /></dl>
+                </section>
+            }
+            </div>
+        }
+        <p class="economic-node-notice mt-2">Unassessed doesn't mean unavailable.</p>
+    </section>
 }
-else
+@if (isServices)
 {
+    <section class="mb-4">
+        <h2>Municipal and community services</h2>
+        <p>Expand a group to review coverage, provider details and the areas a shared arrangement applies to.</p>
+        <form asp-action="Node" asp-route-slug="@Model.Node.Slug" method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+            <input type="hidden" name="view" value="services" />
+            <div>
+                <label class="form-label" for="coverage-status">Show services</label>
+                <select class="form-select" id="coverage-status" name="status">
+                    <option value="all">All services</option>
+                    <option value="decisions" selected="@(serviceFilter == "decisions")">With an example decision</option>
+                    <option value="unassessed" selected="@(serviceFilter == "unassessed")">Not assessed</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-outline-primary">Apply filter</button>
+        </form>
+        @if (filteredCoverage.Length == 0)
+        {
+            <p>No services match this filter. <a asp-action="Node" asp-route-slug="@Model.Node.Slug" asp-route-view="services" class="text-decoration-underline">See all services</a></p>
+        }
+        @foreach (var group in filteredCoverage.GroupBy(slot => slot.Item.Group))
+        {
+            var assessed = group.Count(slot => slot.Decision is not null);
+            <details class="card p-3 mb-2" open="@(assessed > 0 || serviceFilter == "unassessed" ? "open" : null)">
+                <summary><strong>@group.Key</strong> <span class="text-muted">· @assessed of @group.Count() assessed</span></summary>
+                <dl class="row mt-2 mb-0">
+                    @foreach (var slot in group.OrderBy(slot => slot.Decision is null))
+                    {
+                        <partial name="_CoverageSlot" model="slot" />
+                    }
+                </dl>
+            </details>
+        }
+    </section>
+}
+@if (isStaffing)
+{
+    <section class="mb-4">
+        <h2>Economic sectors and staffing</h2>
+        <p>@sectors.Length sectors · @sectors.Sum(sector => sector.Count()) reference roles. These describe skills a node might need, not local headcounts or vacancies.</p>
+        <p><a asp-action="Viability" class="text-decoration-underline">Explore staffing estimates by population</a> ·
+            <a asp-action="SupplyChains" class="text-decoration-underline">Explore industrial supply chains</a></p>
+        <div class="row g-2">
+        @foreach (var sector in sectors)
+        {
+            <div class="col-md-6 col-xl-4"><details class="card p-3">
+                <summary>@sector.Key (@sector.Count() roles)</summary>
+                @if (sector.Key == "Food Production")
+                {
+                    <p class="mt-2">Trace production through processing, storage and distribution. Check transport and cold storage, then look at whether food waste can return to producers as compost.</p>
+                }
+                <ul class="mt-2 mb-0">
+                    @foreach (var role in sector)
+                    {
+                        <li>@role.Name <small>(@role.Priority)</small></li>
+                    }
+                </ul>
+            </details></div>
+        }
+        </div>
+    </section>
+}
+@if (isOverview)
+{
+<div>
+<div class="row g-3 mb-4">
+    <section class="col-md-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h4">What it needs</h2><p>@Model.Profile.Needs</p>
+        <h3 class="h5">What it could share</h3><p class="mb-0">@Model.Profile.CanShare</p>
+    </div></div></section>
+    <section class="col-md-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h4">Work and infrastructure</h2><p>@Model.Profile.Roles</p>
+        <h3 class="h5">What makes the work possible</h3><p class="mb-0">@Model.Profile.Infrastructure</p>
+    </div></div></section>
+</div>
+<section class="mb-4">
+    <h2>How it could work with other nodes</h2>
+    <p>@Model.Profile.Coordination</p>
+</section>
+<section class="card mb-4"><div class="card-body">
+    <h2 class="h4">A trial to plan</h2>
+    <p>@Model.Profile.Trial</p>
+    <h3 class="h5">What to check afterward</h3>
+    <p class="mb-0">@Model.Profile.Review</p>
+</div></section>
+<h2 id="node-network">Explore the network</h2>
+@if (Model.Ancestors.LastOrDefault() is { } parent)
+{
+    <p><a class="btn btn-outline-primary" asp-action="Node" asp-route-slug="@parent.Slug">Up to @parent.Name</a></p>
+}
+@if (Model.Children.Count > 0)
+{
+    <h3>Child nodes</h3>
     <ul>
         @foreach (var child in Model.Children)
         {
-            <li><a asp-action="Node" asp-route-slug="@child.Slug">@child.Name</a> — @child.Kind</li>
+            <li><a class="text-decoration-underline" asp-action="Node" asp-route-slug="@child.Slug">@child.Name</a> — @child.Kind</li>
         }
     </ul>
 }
+@if (Model.Peers.Count > 0)
+{
+    <h3>Other nodes under @Model.Ancestors[^1].Name</h3>
+    <ul>
+        @foreach (var peer in Model.Peers)
+        {
+            <li><a class="text-decoration-underline" asp-action="Node" asp-route-slug="@peer.Slug">@peer.Name</a></li>
+        }
+    </ul>
+}
+</div>
+}
+</article>

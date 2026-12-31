@@ -1,0 +1,65 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model EconomicDirectory
+@{
+    ViewData["Title"] = "Find economic nodes";
+    var ownedIds = Model.OwnedListings.Select(node => node.NodeId).ToHashSet();
+}
+<a asp-controller="NodePlanning" asp-action="Index">Back to economic nodes</a>
+<h1>Find economic nodes</h1>
+<p>Find groups that chose to share a listing with signed-in members. Connections don't commit time or resources.</p>
+<p><a class="text-decoration-underline" asp-controller="CommunityAction" asp-action="Network">Browse the seeded node network by region and activity</a></p>
+<form asp-action="Directory" method="get" class="mb-4">
+    <label for="area" class="form-label">Area</label>
+    <input id="area" name="area" value="@Model.Area" maxlength="160" class="form-control mb-2" />
+    <label for="theme" class="form-label">Theme</label>
+    <input id="theme" name="theme" value="@Model.Theme" maxlength="200" class="form-control mb-2" />
+    <button class="btn btn-primary" type="submit">Find nodes</button>
+</form>
+@if (Model.OwnedListings.Count == 0)
+{
+    <p>Drafts won't appear here until you list them. To list a node, open it from <a class="text-decoration-underline" asp-controller="NodePlanning" asp-action="Index">Economic nodes</a> and choose <strong>Manage listing and connections</strong>.</p>
+}
+@if (!Model.HasListings)
+{
+    <p>No nodes have been listed yet.</p>
+}
+else if (Model.Listings.Count == 0)
+{
+    <p>No listed nodes match these filters. <a class="text-decoration-underline" asp-action="Directory">Clear filters</a></p>
+}
+else
+{
+    <p>Showing up to 50 results. Use the filters to narrow your search.</p>
+}
+@foreach (var node in Model.Listings)
+{
+    <article class="border rounded p-3 mb-3">
+        <h2 class="h5">@node.Name</h2>
+        @if (node.AreaServed is not null) { <p><strong>Area:</strong> @node.AreaServed</p> }
+        @if (node.Themes is not null) { <p><strong>Themes:</strong> @node.Themes</p> }
+        @if (ownedIds.Contains(node.NodeId))
+        {
+            <p><strong>Your listing.</strong> <a class="text-decoration-underline" asp-action="Connections" asp-route-id="@node.NodeId">Manage listing and connections</a></p>
+        }
+        else if (Model.OwnedListings.Count > 0)
+        {
+            <details>
+                <summary>Request a connection</summary>
+                <form asp-action="RequestConnection" method="post" class="mt-2">
+                    <input type="hidden" name="other" value="@node.NodeId" />
+                    <label for="from-@node.NodeId" class="form-label">Send from</label>
+                    <select id="from-@node.NodeId" name="id" class="form-select mb-2">
+                        @foreach (var owned in Model.OwnedListings) { <option value="@owned.NodeId">@owned.Name</option> }
+                    </select>
+                    <label for="kind-@node.NodeId" class="form-label">How would you like to connect?</label>
+                    <select id="kind-@node.NodeId" name="kind" class="form-select mb-2">
+                        <option value="Geography">Work in the same area</option>
+                        <option value="Theme">Work on a shared theme</option>
+                        <option value="Federation">Join this node's federation</option>
+                    </select>
+                    <button class="btn btn-outline-primary" type="submit">Send request</button>
+                </form>
+            </details>
+        }
+    </article>
+}

@@ -1,0 +1,49 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model EconomicListingReview
+@{ ViewData["Title"] = "Listing and connections"; }
+<a asp-controller="NodePlanning" asp-action="Draft" asp-route-id="@Model.Node.Id">Back to node profile</a>
+<h1>Listing and connections</h1>
+<p>Preview and edit the fields other signed-in members will see. Your draft notes, needs, contributions and work plan stay private. Editing your draft doesn't update your listing.</p>
+<p><strong>@(Model.Published is null ? "Not listed" : "Listed in the directory")</strong></p>
+<form asp-action="Publish" asp-route-id="@Model.Node.Id" method="post" class="mb-3">
+    <label for="listing-name" class="form-label">Name to show</label>
+    <input id="listing-name" name="name" value="@(Model.Published?.Name ?? Model.Node.Name)" maxlength="120" required class="form-control mb-2" />
+    <label for="listing-area" class="form-label">Area to show (optional)</label>
+    <input id="listing-area" name="area" value="@(Model.Published is { } listing ? listing.AreaServed : Model.Node.AreaServed)" maxlength="160" class="form-control mb-2" />
+    <label for="listing-themes" class="form-label">Themes to show (optional)</label>
+    <input id="listing-themes" name="themes" value="@(Model.Published is { } published ? published.Themes : Model.Node.Themes)" maxlength="200" class="form-control mb-2" />
+    <button class="btn btn-primary" type="submit">@(Model.Published is null ? "List this node" : "Update listing")</button>
+</form>
+@if (Model.Published is not null)
+{
+    <form asp-action="Unlist" asp-route-id="@Model.Node.Id" method="post" class="mb-4">
+        <p>Removing the listing also ends its connections and cancels pending requests.</p>
+        <button class="btn btn-outline-danger" type="submit">Remove listing and connections</button>
+    </form>
+}
+<h2>Connections</h2>
+<p><a class="text-decoration-underline" asp-action="Directory">Find other nodes</a></p>
+@if (TempData["ConnectionMessage"] is string message) { <p role="status">@message</p> }
+@if (Model.Connections.Count == 0) { <p>No connections or requests yet.</p> }
+@foreach (var link in Model.Connections)
+{
+    var label = link.Kind switch
+    {
+        EconomicConnectionKind.Geography => "Same area",
+        EconomicConnectionKind.Theme => "Shared theme",
+        _ => link.Incoming ? "Join your federation" : "Join their federation"
+    };
+    <article class="border rounded p-3 mb-3">
+        <h3 class="h5">@link.Name</h3>
+        <p>@label · @(link.Accepted ? "Connected" : link.Incoming ? "Incoming request" : "Awaiting their approval")</p>
+        @if (link.Incoming && !link.Accepted)
+        {
+            <form asp-action="Accept" asp-route-id="@Model.Node.Id" asp-route-other="@link.OtherId" asp-route-kind="@link.Kind" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit">Accept</button>
+            </form>
+        }
+        <form asp-action="Remove" asp-route-id="@Model.Node.Id" asp-route-other="@link.OtherId" asp-route-kind="@link.Kind" asp-route-incoming="@link.Incoming" method="post" class="d-inline">
+            <button class="btn btn-outline-secondary" type="submit">@(link.Accepted ? "Disconnect" : link.Incoming ? "Decline" : "Cancel request")</button>
+        </form>
+    </article>
+}

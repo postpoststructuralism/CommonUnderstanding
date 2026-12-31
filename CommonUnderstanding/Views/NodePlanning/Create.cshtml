@@ -1,0 +1,20 @@
+@model CommonUnderstanding.Models.CommunityAction.CreatePlanningNode
+@{
+    ViewData["Title"] = "Start a node draft";
+}
+<a asp-action="Index">Back to economic nodes</a>
+<h1>Start a node draft</h1>
+<p>Give your group a name. You can add what it does, where it works, and what it needs later.</p>
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Name" class="form-label">Group name</label>
+    <p class="form-text">For example, Saturday baking group or neighbourhood repair crew.</p>
+    <input asp-for="Name" class="form-control mb-3" required />
+    <details class="mb-3" open="@(ViewData.ModelState.IsValid ? null : "open")">
+        <summary>Share with someone (optional)</summary>
+        <p class="form-text">Only invite someone who agreed to join. They can see the draft and its work plan but can't change either.</p>
+        <label asp-for="ReaderUsername" class="form-label">Their Common Understanding username</label>
+        <input asp-for="ReaderUsername" class="form-control" />
+    </details>
+    <button type="submit" class="btn btn-primary">Create private draft</button>
+</form>

@@ -127,6 +127,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<Models.CommunityAction.ActionRequest> CommunityActionRequests => Set<Models.CommunityAction.ActionRequest>();
     public DbSet<Models.CommunityAction.TransitionIntake> CommunityActionIntakes => Set<Models.CommunityAction.TransitionIntake>();
+    public DbSet<Models.CommunityAction.PlanningNode> CommunityActionPlanningNodes => Set<Models.CommunityAction.PlanningNode>();
+    public DbSet<Models.CommunityAction.EconomicNodeListing> CommunityActionNodeListings => Set<Models.CommunityAction.EconomicNodeListing>();
+    public DbSet<Models.CommunityAction.EconomicNodeConnection> CommunityActionNodeConnections => Set<Models.CommunityAction.EconomicNodeConnection>();
+    public DbSet<Models.CommunityAction.NodeWorkItem> CommunityActionNodeWork => Set<Models.CommunityAction.NodeWorkItem>();
     public DbSet<AiUsageCounter> AiUsageCounters => Set<AiUsageCounter>();
 
     // Pluggable reference frameworks
@@ -215,6 +219,17 @@ public class ApplicationDbContext : DbContext
         });
         modelBuilder.Entity<Models.CommunityAction.ActionRequest>()
             .HasMany(request => request.Responses).WithOne().HasForeignKey(response => response.RequestId);
+        modelBuilder.Entity<Models.CommunityAction.PlanningNode>().HasIndex(node => node.StewardId);
+        modelBuilder.Entity<Models.CommunityAction.PlanningNode>().HasIndex(node => node.ReaderId);
+        modelBuilder.Entity<Models.CommunityAction.EconomicNodeListing>()
+            .HasOne<Models.CommunityAction.PlanningNode>().WithOne().HasForeignKey<Models.CommunityAction.EconomicNodeListing>(listing => listing.NodeId);
+        modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>().HasIndex(connection => connection.ToId);
+        modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>()
+            .HasOne<Models.CommunityAction.EconomicNodeListing>().WithMany().HasForeignKey(connection => connection.FromId).OnDelete(DeleteBehavior.NoAction);
+        modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>()
+            .HasOne<Models.CommunityAction.EconomicNodeListing>().WithMany().HasForeignKey(connection => connection.ToId).OnDelete(DeleteBehavior.NoAction);
+        modelBuilder.Entity<Models.CommunityAction.NodeWorkItem>()
+            .HasOne<Models.CommunityAction.PlanningNode>().WithMany().HasForeignKey(item => item.NodeId);
 
         modelBuilder.Entity<ReviewProject>(entity =>
         {

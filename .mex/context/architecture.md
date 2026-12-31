@@ -23,7 +23,7 @@ edges:
 # Broad overview: keep this empty unless a claim depends on a few specific symbols.
 # Entry shape: { node: "function:<tier-1-id>", fingerprint: "mh:64:<hex>" }
 grounds_to: []
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # Architecture
@@ -67,6 +67,8 @@ A separate local-only Razor Pages project reads App Service, Azure SQL, and Foun
 - **Semantic Kernel integration** — central AI boundary for local or hosted model providers; provider behavior is controlled by runtime configuration rather than direct calls from views.
 - **ApplicationDbContext** — shared EF Core persistence boundary with SQL Server and PostgreSQL providers; migrations and provider-specific behavior must remain compatible with the selected deployment.
 - **Local operations dashboard** — `CommonUnderstanding.Admin` aggregates cached adoption queries, Azure platform and Foundry AI compute metrics, sanitized Log Analytics endpoint counts, and process-lifetime availability observations without being deployed alongside the application.
+
+- **Economic nodes** — the [Community Action analytics plan](../../docs/2026-12-30_community-action-analytics-plan.md) has a bundled example hierarchy separate from private node profiles and opt-in member listings. Geographic, thematic and federation requests require the receiving node to accept. Neither example parentage nor a member connection changes draft access or commits resources.
 
 ## External Dependencies
 - **SQL Server / Azure SQL** — current hosted relational store and supported local provider through EF Core.

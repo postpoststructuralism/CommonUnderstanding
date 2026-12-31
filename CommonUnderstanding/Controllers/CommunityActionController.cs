@@ -52,8 +52,19 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
     {
         var nodes = EconomyCatalog.Nodes;
         var node = nodes.FirstOrDefault(item => item.Slug == slug);
-        return node is null ? NotFound() : View(new NetworkNodeDetail(node,
-            nodes.FirstOrDefault(item => item.Slug == node.ParentSlug), nodes.Where(item => item.ParentSlug == node.Slug).ToList()));
+        if (node is null) return NotFound();
+        var ancestors = new List<NetworkNode>();
+        for (var parentSlug = node.ParentSlug; parentSlug is not null;)
+        {
+            var parent = nodes.Single(item => item.Slug == parentSlug);
+            ancestors.Add(parent);
+            parentSlug = parent.ParentSlug;
+        }
+        ancestors.Reverse();
+        return View(new NetworkNodeDetail(node, ancestors,
+            nodes.Where(item => item.ParentSlug == node.Slug).OrderBy(item => item.Name).ToList(),
+            node.ParentSlug is null ? [] : nodes.Where(item => item.ParentSlug == node.ParentSlug && item.Slug != node.Slug)
+                .OrderBy(item => item.Name).ToList(), NetworkPlanningProfile.For(node)));
     }
 
     [HttpGet("economy/matching")]

@@ -435,6 +435,143 @@ namespace CommonUnderstanding.Migrations
                     b.ToTable("CommunityActionResponses", (string)null);
                 });
 
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.EconomicNodeConnection", b =>
+                {
+                    b.Property<Guid>("FromId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ToId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Accepted")
+                        .HasColumnType("bit");
+
+                    b.HasKey("FromId", "ToId", "Kind");
+
+                    b.HasIndex("ToId");
+
+                    b.ToTable("CommunityActionNodeConnections");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.EconomicNodeListing", b =>
+                {
+                    b.Property<Guid>("NodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AreaServed")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Themes")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("NodeId");
+
+                    b.ToTable("CommunityActionNodeListings");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.NodeWorkItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Assumption")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<Guid?>("DependsOnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("NodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Objective")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("PublicEvidenceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("SuccessMeasure")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NodeId");
+
+                    b.ToTable("CommunityActionNodeWork");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.PlanningNode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AreaServed")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Contributions")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Needs")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("ReaderId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("StewardId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Themes")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReaderId");
+
+                    b.HasIndex("StewardId");
+
+                    b.ToTable("CommunityActionPlanningNodes");
+                });
+
             modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.TransitionIntake", b =>
                 {
                     b.Property<string>("AccountId")
@@ -3833,6 +3970,39 @@ namespace CommonUnderstanding.Migrations
                     b.HasOne("CommonUnderstanding.Models.CommunityAction.ActionRequest", null)
                         .WithMany("Responses")
                         .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.EconomicNodeConnection", b =>
+                {
+                    b.HasOne("CommonUnderstanding.Models.CommunityAction.EconomicNodeListing", null)
+                        .WithMany()
+                        .HasForeignKey("FromId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CommonUnderstanding.Models.CommunityAction.EconomicNodeListing", null)
+                        .WithMany()
+                        .HasForeignKey("ToId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.EconomicNodeListing", b =>
+                {
+                    b.HasOne("CommonUnderstanding.Models.CommunityAction.PlanningNode", null)
+                        .WithOne()
+                        .HasForeignKey("CommonUnderstanding.Models.CommunityAction.EconomicNodeListing", "NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.NodeWorkItem", b =>
+                {
+                    b.HasOne("CommonUnderstanding.Models.CommunityAction.PlanningNode", null)
+                        .WithMany()
+                        .HasForeignKey("NodeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
