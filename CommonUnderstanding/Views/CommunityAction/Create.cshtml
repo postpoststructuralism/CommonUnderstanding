@@ -1,9 +1,12 @@
 @model CommonUnderstanding.Models.CommunityAction.ActionRequestInput
 @{
-    ViewData["Title"] = "Post a request";
+    var offer = ViewData["Offer"] is true;
+    ViewData["Title"] = offer ? "Post an offer" : "Post a request";
 }
-<h1>Post a request</h1>
-<form asp-action="Create" method="post">
+<partial name="_CommunityActionNavigation" />
+<h1>@ViewData["Title"]</h1>
+<p>Signed-in Common Understanding members can read this post. Describe the non-monetary help you @(offer ? "can provide" : "need") without sharing contact details, a full address, or other sensitive information. Closing stops new responses but does not remove the post from the board.</p>
+<form asp-action="@(offer ? "CreateOffer" : "Create")" method="post">
     <div class="mb-3">
         <label class="form-label" asp-for="Title"></label>
         <input class="form-control" asp-for="Title" maxlength="120" required />
@@ -19,6 +22,6 @@
         <input class="form-control" asp-for="Location" maxlength="120" />
         <span class="text-danger" asp-validation-for="Location"></span>
     </div>
-    <button class="btn btn-primary" type="submit">Post request</button>
-    <a class="btn btn-link" asp-action="Index">Cancel</a>
+    <button class="btn btn-primary" type="submit">@(offer ? "Post offer for signed-in members" : "Post request")</button>
+    <a class="btn btn-link" asp-action="@(offer ? "Offers" : "Requests")">Cancel and return to the board</a>
 </form>

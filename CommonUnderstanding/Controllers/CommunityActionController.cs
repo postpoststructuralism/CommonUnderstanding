@@ -17,7 +17,17 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
     private string AccountId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct) => View(await board.ListAsync(ct));
+    public IActionResult Index() => View();
+
+    [HttpGet("requests")]
+    public async Task<IActionResult> Requests(CancellationToken ct) => View(await board.ListAsync(ct));
+
+    [HttpGet("offers")]
+    public async Task<IActionResult> Offers(CancellationToken ct)
+    {
+        ViewData["Offers"] = true;
+        return View(nameof(Requests), await board.ListAsync(ct, offers: true));
+    }
 
     [HttpGet("economy")]
     public IActionResult Economy() => View();
@@ -50,14 +60,21 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
     public async Task<IActionResult> Matching(CancellationToken ct) => View(await board.ReadMatchingOverviewAsync(ct));
 
     [HttpGet("transition")]
-    public async Task<IActionResult> Transition(CancellationToken ct) =>
-        View((await board.ReadIntakeAsync(AccountId, ct))?.ToInput() ?? new TransitionIntakeInput());
+    public async Task<IActionResult> Transition(CancellationToken ct)
+    {
+        var intake = await board.ReadIntakeAsync(AccountId, ct);
+        ViewData["HasStarterPlan"] = intake is not null;
+        return View(intake?.ToInput() ?? new TransitionIntakeInput());
+    }
 
     [HttpPost("transition")]
     public async Task<IActionResult> Transition(TransitionIntakeInput input, CancellationToken ct)
     {
         if (!ModelState.IsValid || input.Situation is not { } situation || input.Urgency is not { } urgency)
+        {
+            ViewData["HasStarterPlan"] = await board.ReadIntakeAsync(AccountId, ct) is not null;
             return View(input);
+        }
         await board.SaveIntakeAsync(AccountId, input, situation, urgency, ct);
         return RedirectToAction(nameof(StarterPlan));
     }
@@ -67,22 +84,23 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
         await board.ReadIntakeAsync(AccountId, ct) is { } intake ? View(new TransitionPlan(intake)) : RedirectToAction(nameof(Transition));
 
     [HttpPost("transition/advice")]
-    public async Task<IActionResult> Advice(bool consent, CancellationToken ct)
+    public async Task<IActionResult> Advice([Bind(Prefix = "ReviewedProfile")] WorkProfile profile, CancellationToken ct)
     {
         if (await board.ReadIntakeAsync(AccountId, ct) is not { } intake)
             return RedirectToAction(nameof(Transition));
-        if (!ModelState.IsValid || !consent)
-            return View(nameof(StarterPlan), new TransitionPlan(intake, AdviceError: "Confirm what will be shared before asking the AI adviser."));
+        if (!ModelState.IsValid || !profile.Consent)
+            return View(nameof(StarterPlan), new TransitionPlan(intake,
+                AdviceError: "Review the profile and confirm what will be shared before asking the AI adviser.", ReviewedProfile: profile));
 
         try
         {
-            var advice = await adviser.SuggestAsync(intake, ct);
+            var advice = await adviser.SuggestAsync(profile, jobs, ct);
             return View(nameof(StarterPlan), new TransitionPlan(intake, advice,
-                advice is null ? "AI guidance is unavailable right now. You can still use your starter plan and browse jobs." : null));
+                advice is null ? "AI guidance is unavailable right now. You can still use your starter plan and browse jobs." : null, profile));
         }
         catch (AiAccessDeniedException)
         {
-            return View(nameof(StarterPlan), new TransitionPlan(intake, AdviceError: "You have reached the AI usage limit. The job board is still available."));
+            return View(nameof(StarterPlan), new TransitionPlan(intake, AdviceError: "You have reached the AI usage limit. The job board is still available.", ReviewedProfile: profile));
         }
     }
 
@@ -98,6 +116,22 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
     {
         if (!ModelState.IsValid) return View(input);
         var id = await board.CreateAsync(input, AccountId, ct);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet("offers/new")]
+    public IActionResult CreateOffer()
+    {
+        ViewData["Offer"] = true;
+        return View(nameof(Create), new ActionRequestInput());
+    }
+
+    [HttpPost("offers/new")]
+    public async Task<IActionResult> CreateOffer(ActionRequestInput input, CancellationToken ct)
+    {
+        ViewData["Offer"] = true;
+        if (!ModelState.IsValid) return View(nameof(Create), input);
+        var id = await board.CreateAsync(input, AccountId, ct, offer: true);
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -119,6 +153,10 @@ public sealed class CommunityActionController(CommunityActionService board, Tran
     [HttpPost("{id:int}/close")]
     public async Task<IActionResult> Close(int id, CancellationToken ct) =>
         AfterChange(id, await board.CloseAsync(id, AccountId, ct));
+
+    [HttpPost("{id:int}/delivered")]
+    public async Task<IActionResult> Delivered(int id, CancellationToken ct) =>
+        AfterChange(id, await board.CloseAsync(id, AccountId, ct, delivered: true));
 
     private IActionResult AfterChange(int id, ChangeResult result)
     {

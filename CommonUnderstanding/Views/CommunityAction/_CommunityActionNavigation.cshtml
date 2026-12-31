@@ -1,0 +1,15 @@
+@{
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var section = action switch
+    {
+        "Requests" or "Offers" or "Create" or "CreateOffer" or "Details" => "Requests",
+        "Transition" or "StarterPlan" or "Jobs" or "Advice" => "Transition",
+        _ => "Economy"
+    };
+}
+<a class="d-inline-block mb-2" asp-action="Index">Community Action home</a>
+<nav aria-label="Community Action sections" class="nav nav-pills flex-wrap gap-1 mb-3">
+    <a class="nav-link @(section == "Requests" ? "active" : "")" aria-current="@(section == "Requests" ? action == "Requests" ? "page" : "true" : null)" asp-action="Requests">Request board</a>
+    <a class="nav-link @(section == "Transition" ? "active" : "")" aria-current="@(section == "Transition" ? action == "Transition" ? "page" : "true" : null)" asp-action="Transition">Work transition</a>
+    <a class="nav-link @(section == "Economy" ? "active" : "")" aria-current="@(section == "Economy" ? action == "Economy" ? "page" : "true" : null)" asp-action="Economy">Cooperative economy</a>
+</nav>

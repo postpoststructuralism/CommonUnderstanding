@@ -1,25 +1,25 @@
-@model IReadOnlyList<CommonUnderstanding.Models.CommunityAction.ActionRequest>
 @{
     ViewData["Title"] = "Community Action";
 }
 <h1>Community Action</h1>
-<partial name="_EconomyNavigation" />
-<h2>Request board</h2>
-<p>Post a non-monetary request or offer to help with one.</p>
-<a class="btn btn-primary mb-3" asp-action="Create">Post a request</a>
-@if (Model.Count == 0)
-{
-    <p>No requests yet.</p>
-}
-else
-{
-    <ul class="list-group">
-        @foreach (var request in Model)
-        {
-            <li class="list-group-item">
-                <a asp-action="Details" asp-route-id="@request.Id">@request.Title</a>
-                <span class="text-muted">@request.Status</span>
-            </li>
-        }
-    </ul>
-}
+<p class="lead">Find practical help today or explore ideas for meeting community needs together.</p>
+<div class="row g-3">
+    <section class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h4"><a asp-action="Requests">Ask for or offer help</a></h2>
+            <p class="mb-0">Browse requests from members, offer to help, or post a non-monetary request.</p>
+        </div></div>
+    </section>
+    <section class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h4"><a asp-action="Transition">Find work or make a plan</a></h2>
+            <p class="mb-0">Browse recent job listings or make a private plan for your next steps.</p>
+        </div></div>
+    </section>
+    <section class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h4"><a asp-action="Economy">Explore cooperative economy ideas</a></h2>
+            <p class="mb-0">Read a proposed roadmap and explore planning scenarios, not current services or opportunities.</p>
+        </div></div>
+    </section>
+</div>

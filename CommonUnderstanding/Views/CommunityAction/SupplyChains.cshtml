@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Industrial supply chains";
 }
-<partial name="_EconomyNavigation" />
+<partial name="_CommunityActionNavigation" />
+<a asp-action="Economy">Back to cooperative economy ideas</a>
 <h1>Canadian industrial supply chains</h1>
 <p>The original planning catalog traces five chains from inputs to end use. The targets are scenario assumptions, not funded jobs or current placements.</p>
 @foreach (var chain in Model)

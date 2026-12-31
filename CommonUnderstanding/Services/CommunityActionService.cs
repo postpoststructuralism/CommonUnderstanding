@@ -11,8 +11,9 @@ public sealed class CommunityActionService(ApplicationDbContext db)
         return await db.CommunityActionRequests.GroupBy(_ => 1)
             .Select(group => new MatchingOverview(group.Count(),
                 group.Count(request => request.AcceptedAccountId != null),
-                group.Count(request => request.Closed && request.AcceptedAccountId != null)))
-            .SingleOrDefaultAsync(ct) ?? new MatchingOverview(0, 0, 0);
+                group.Count(request => request.Closed && request.AcceptedAccountId != null),
+                group.Count(request => request.HelpDelivered)))
+            .SingleOrDefaultAsync(ct) ?? new MatchingOverview(0, 0, 0, 0);
     }
 
     public Task<TransitionIntake?> ReadIntakeAsync(string accountId, CancellationToken ct) =>
@@ -38,8 +39,9 @@ public sealed class CommunityActionService(ApplicationDbContext db)
         await db.SaveChangesAsync(ct);
     }
 
-    public Task<List<ActionRequest>> ListAsync(CancellationToken ct) => db.CommunityActionRequests
-        .AsNoTracking().OrderByDescending(request => request.Id).Take(50).ToListAsync(ct);
+    public Task<List<ActionRequest>> ListAsync(CancellationToken ct, bool offers = false) => db.CommunityActionRequests
+        .AsNoTracking().Where(request => request.IsOffer == offers)
+        .OrderByDescending(request => request.Id).Take(50).ToListAsync(ct);
 
     public async Task<ActionRequest?> ReadAsync(int id, string accountId, CancellationToken ct)
     {
@@ -52,12 +54,12 @@ public sealed class CommunityActionService(ApplicationDbContext db)
         return request;
     }
 
-    public async Task<int> CreateAsync(ActionRequestInput input, string accountId, CancellationToken ct)
+    public async Task<int> CreateAsync(ActionRequestInput input, string accountId, CancellationToken ct, bool offer = false)
     {
         var request = new ActionRequest
         {
             OwnerId = accountId, Title = input.Title.Trim(), Description = input.Description.Trim(),
-            Location = input.Location?.Trim()
+            Location = input.Location?.Trim(), IsOffer = offer
         };
         db.CommunityActionRequests.Add(request);
         await db.SaveChangesAsync(ct);
@@ -84,12 +86,13 @@ public sealed class CommunityActionService(ApplicationDbContext db)
             return ChangeResult.Saved;
         }, ct);
 
-    public Task<ChangeResult> CloseAsync(int id, string ownerId, CancellationToken ct) =>
+    public Task<ChangeResult> CloseAsync(int id, string ownerId, CancellationToken ct, bool delivered = false) =>
         ChangeAsync(id, request =>
         {
             if (request.OwnerId != ownerId) return ChangeResult.Forbidden;
-            if (request.Closed) return ChangeResult.Conflict;
+            if (request.Closed || (delivered && request.AcceptedAccountId is null)) return ChangeResult.Conflict;
             request.Closed = true;
+            request.HelpDelivered = delivered;
             return ChangeResult.Saved;
         }, ct);
 

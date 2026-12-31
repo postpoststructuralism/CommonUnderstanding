@@ -5,8 +5,13 @@
     var isOwner = User.FindFirst(ClaimTypes.NameIdentifier)?.Value == Model.OwnerId;
     var isOpen = !Model.Closed && Model.AcceptedAccountId is null;
 }
-<a asp-action="Index">Back to Community Action</a>
+<partial name="_CommunityActionNavigation" />
+<a asp-action="@(Model.IsOffer ? "Offers" : "Requests")">@(Model.IsOffer ? "Back to member offers" : "Back to the request board")</a>
 <h1>@Model.Title</h1>
+@if (Model.IsOffer)
+{
+    <p>Member offer</p>
+}
 <p><strong>Status:</strong> @Model.Status</p>
 @if (Model.Location is not null)
 {
@@ -20,6 +25,10 @@
 @if (isOwner)
 {
     <h2>Responses</h2>
+    @if (isOpen && Model.Responses.Count > 0)
+    {
+        <p>Accepting selects one response and stops new responses. It does not send a notification or arrange contact.</p>
+    }
     @if (Model.Responses.Count == 0)
     {
         <p>No responses yet.</p>
@@ -43,18 +52,26 @@
     }
     @if (!Model.Closed)
     {
-        <form asp-action="Close" asp-route-id="@Model.Id" method="post">
-            <button class="btn btn-outline-secondary" type="submit">Close request</button>
-        </form>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (Model.AcceptedAccountId is not null)
+            {
+                <form asp-action="Delivered" asp-route-id="@Model.Id" method="post">
+                    <button class="btn btn-primary" type="submit">Mark help delivered and close</button>
+                </form>
+            }
+            <form asp-action="Close" asp-route-id="@Model.Id" method="post">
+                <button class="btn btn-outline-secondary" type="submit">@(Model.IsOffer ? "Close offer" : "Close request")</button>
+            </form>
+        </div>
     }
 }
 else if (Model.Responses.Count > 0)
 {
-    <p>@(Model.Responses[0].AccountId == Model.AcceptedAccountId ? "Your offer was accepted." : "You offered to help.")</p>
+    <p>@(Model.Responses[0].AccountId == Model.AcceptedAccountId ? "Your response was accepted. The board does not arrange contact." : Model.IsOffer ? "You asked for this help. Check this page for updates." : "You offered to help. Check this page for updates.")</p>
 }
 else if (isOpen)
 {
     <form asp-action="Respond" asp-route-id="@Model.Id" method="post">
-        <button class="btn btn-primary" type="submit">Offer to help</button>
+        <button class="btn btn-primary" type="submit">@(Model.IsOffer ? "Ask for this help" : "Offer to help")</button>
     </form>
 }

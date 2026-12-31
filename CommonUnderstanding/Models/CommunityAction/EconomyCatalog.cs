@@ -41,4 +41,4 @@ public sealed record EconomyCatalog(IReadOnlyList<EconomyCatalog.ProfessionModel
 public sealed record NetworkNode(string Slug, string Name, string Kind, string? ParentSlug, string Description);
 public sealed record ViabilityScenario(int Population, IReadOnlyList<EconomyCatalog.ProfessionModel> Professions);
 public sealed record NetworkNodeDetail(NetworkNode Node, NetworkNode? Parent, IReadOnlyList<NetworkNode> Children);
-public sealed record MatchingOverview(int Requests, int Accepted, int ClosedWithAcceptance);
+public sealed record MatchingOverview(int Posts, int Accepted, int ClosedWithAcceptance, int HelpDelivered);

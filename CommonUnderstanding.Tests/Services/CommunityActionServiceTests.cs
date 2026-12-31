@@ -70,11 +70,11 @@ public class CommunityActionServiceTests
         };
         var context = controller.HttpContext;
         context.User = new(new ClaimsIdentity([new(ClaimTypes.NameIdentifier, "other")], "Test"));
-        var redirect = Assert.IsType<RedirectToActionResult>(await controller.Advice(true, default));
+        var redirect = Assert.IsType<RedirectToActionResult>(await controller.Advice(new() { Consent = true }, default));
         Assert.Equal(nameof(CommunityActionController.Transition), redirect.ActionName);
 
         context.User = new(new ClaimsIdentity([new(ClaimTypes.NameIdentifier, "owner")], "Test"));
-        var view = Assert.IsType<ViewResult>(await controller.Advice(false, default));
+        var view = Assert.IsType<ViewResult>(await controller.Advice(new(), default));
         var plan = Assert.IsType<TransitionPlan>(view.Model);
         Assert.NotNull(plan.AdviceError);
         Assert.Null(plan.Advice);
@@ -100,7 +100,30 @@ public class CommunityActionServiceTests
 
         var closed = Assert.Single(await board.ListAsync(default));
         Assert.True(closed.Closed);
+        Assert.False(closed.HelpDelivered);
         Assert.Equal("helper", closed.AcceptedAccountId);
         Assert.Equal("helper", Assert.Single((await board.ReadAsync(id, "owner", default))!.Responses).AccountId);
+    }
+
+    [Fact]
+    public async Task MemberOfferNeedsAnAcceptedResponseBeforeOwnerCanRecordDelivery()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new ApplicationDbContext(options, new DatabaseProviderInfo(false));
+        var board = new CommunityActionService(db);
+        var id = await board.CreateAsync(new() { Title = "Bicycle repair", Description = "One flat tire" }, "owner", default, offer: true);
+
+        Assert.Empty(await board.ListAsync(default));
+        Assert.Equal(id, Assert.Single(await board.ListAsync(default, offers: true)).Id);
+        Assert.Equal(Conflict, await board.CloseAsync(id, "owner", default, delivered: true));
+        Assert.Equal(Saved, await board.RespondAsync(id, "recipient", "Recipient", default));
+        Assert.Equal(Saved, await board.AcceptAsync(id, "owner", "recipient", default));
+        Assert.Equal(Forbidden, await board.CloseAsync(id, "recipient", default, delivered: true));
+        Assert.Equal(0, (await board.ReadMatchingOverviewAsync(default)).HelpDelivered);
+        Assert.Equal(Saved, await board.CloseAsync(id, "owner", default, delivered: true));
+        Assert.Equal(Conflict, await board.CloseAsync(id, "owner", default, delivered: true));
+        Assert.Equal("Help delivered", (await board.ReadAsync(id, "owner", default))!.Status);
+        Assert.Equal(1, (await board.ReadMatchingOverviewAsync(default)).HelpDelivered);
     }
 }

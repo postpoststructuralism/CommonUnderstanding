@@ -80,6 +80,23 @@ public sealed class TransitionJobBoardServiceTests
         created_at = Now.AddDays(-age).ToUnixTimeSeconds()
     };
 
+    [Fact]
+    public async Task AdviceSearchesBeyondTheFirstPageAndKeepsProfileOutOfFeedRequests()
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var clients = new FeedClient(uri => uri.Host == "www.arbeitnow.com"
+            ? Ok(JsonSerializer.Serialize(new { data = Enumerable.Range(1, 24).Select(i => Arbeitnow($"General role {i}", true, i))
+                .Append(Arbeitnow("Warehouse Planner", true, 25)).Append(Arbeitnow("Warehouse Manager", false, 1)) }))
+            : new(HttpStatusCode.ServiceUnavailable));
+        var board = new TransitionJobBoardService(clients, cache, new FixedClock(), NullLogger<TransitionJobBoardService>.Instance);
+
+        var result = await board.FindAdviceCandidatesAsync(new() { Strengths = "Warehouse inventory", RemoteOnly = true }, default);
+
+        Assert.Equal("Warehouse Planner", result.Jobs[0].Title);
+        Assert.All(result.Jobs, job => Assert.True(job.Remote));
+        Assert.All(clients.Requests, uri => Assert.DoesNotContain("warehouse", uri.AbsoluteUri, StringComparison.OrdinalIgnoreCase));
+    }
+
     private static HttpResponseMessage Ok(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body) };
 
     private sealed class FixedClock : TimeProvider

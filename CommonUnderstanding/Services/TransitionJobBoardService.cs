@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using CommonUnderstanding.Models.CommunityAction;
@@ -26,6 +27,30 @@ public sealed class TransitionJobBoardService(IHttpClientFactory clients, IMemor
 
     public async Task<TransitionJobBoard> BrowseAsync(TransitionJobFilters filters, CancellationToken ct)
     {
+        var (matches, sources) = await FindAsync(filters, ct);
+        var pageCount = Math.Max(1, (matches.Count + PageSize - 1) / PageSize);
+        var page = Math.Clamp(filters.PageNumber, 1, pageCount);
+        return new(new() { Keyword = filters.Keyword, Location = filters.Location, RemoteOnly = filters.RemoteOnly, PageNumber = page },
+            matches.Skip((page - 1) * PageSize).Take(PageSize).ToList(), sources, matches.Count, pageCount);
+    }
+
+    public async Task<(IReadOnlyList<TransitionJob> Jobs, IReadOnlyList<TransitionJobFeedStatus> Sources)> FindAdviceCandidatesAsync(
+        WorkProfile profile, CancellationToken ct)
+    {
+        var (jobs, sources) = await FindAsync(new() { RemoteOnly = profile.RemoteOnly }, ct);
+        var terms = Words(profile.Strengths + " " + profile.Needs);
+        var location = profile.Location?.Trim();
+        return (jobs.Where(job => job.Remote || string.IsNullOrEmpty(location) || Contains(job.Location, location))
+            .OrderByDescending(job => Words(job.Title).Count(terms.Contains))
+            .Take(30).ToList(), sources);
+    }
+
+    private static HashSet<string> Words(string value) => Regex.Matches(value, @"[\p{L}\p{N}]{3,}")
+        .Select(match => match.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    private async Task<(List<TransitionJob> Jobs, List<TransitionJobFeedStatus> Sources)> FindAsync(
+        TransitionJobFilters filters, CancellationToken ct)
+    {
         await _refresh.WaitAsync(ct);
         FeedResult[] results;
         try
@@ -50,11 +75,7 @@ public sealed class TransitionJobBoardService(IHttpClientFactory clients, IMemor
             .ThenBy(job => job.SourceLink.AbsoluteUri, StringComparer.Ordinal)
             .DistinctBy(JobKey)
             .ToList();
-        var pageCount = Math.Max(1, (matches.Count + PageSize - 1) / PageSize);
-        var page = Math.Clamp(filters.PageNumber, 1, pageCount);
-        return new(new() { Keyword = filters.Keyword, Location = filters.Location, RemoteOnly = filters.RemoteOnly, PageNumber = page },
-            matches.Skip((page - 1) * PageSize).Take(PageSize).ToList(),
-            results.Select(result => result.Status).ToList(), matches.Count, pageCount);
+        return (matches, results.Select(result => result.Status).ToList());
     }
 
     private async Task<FeedResult> ReadFeedAsync(Feed feed, CancellationToken ct)

@@ -11,9 +11,11 @@ public sealed class ActionRequest
     [MaxLength(120)] public string? Location { get; set; }
     [MaxLength(128)] public string? AcceptedAccountId { get; set; }
     public bool Closed { get; set; }
+    public bool IsOffer { get; set; }
+    public bool HelpDelivered { get; set; }
     [ConcurrencyCheck] public int Revision { get; set; }
     public List<ActionResponse> Responses { get; set; } = [];
-    public string Status => Closed ? "Closed" : AcceptedAccountId is null ? "Open" : "Accepted";
+    public string Status => HelpDelivered ? "Help delivered" : Closed ? "Closed" : AcceptedAccountId is null ? "Open" : "Accepted";
 }
 
 public sealed class ActionResponse

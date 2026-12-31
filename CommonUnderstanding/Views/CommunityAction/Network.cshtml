@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Community network";
 }
-<partial name="_EconomyNavigation" />
+<partial name="_CommunityActionNavigation" />
+<a asp-action="Economy">Back to cooperative economy ideas</a>
 <h1>Community nodes and parent organizations</h1>
 <p>Browse example nodes and their parent organizations. These are planning examples adapted from AnythingApp, not active CU groups or evidence of affiliation or endorsement.</p>
 @foreach (var root in Model.Where(node => node.ParentSlug is null))
@@ -10,11 +11,11 @@
     <section class="card mb-3">
         <div class="card-body">
             <h2 class="h4"><a asp-action="Node" asp-route-slug="@root.Slug">@root.Name</a></h2>
-            <p>@root.Kind</p>
+            <p>@root.Kind &middot; Planning example</p>
             <ul class="mb-0">
                 @foreach (var child in Model.Where(node => node.ParentSlug == root.Slug))
                 {
-                    <li><a asp-action="Node" asp-route-slug="@child.Slug">@child.Name</a> — @child.Kind</li>
+                    <li><a asp-action="Node" asp-route-slug="@child.Slug">@child.Name</a> — @child.Kind (planning example)</li>
                 }
             </ul>
         </div>

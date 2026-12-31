@@ -1,12 +1,13 @@
 @using CommonUnderstanding.Models.CommunityAction
 @model TransitionJobBoard
 @{
-    ViewData["Title"] = "Live job board";
+    ViewData["Title"] = "Recent job listings";
     var filters = Model.Filters;
 }
-<partial name="_EconomyNavigation" />
-<h1>Live job board</h1>
-<p>Browse recent listings from free feeds. This is a sample of each feed, not a complete market search or a suitability assessment. Remote jobs may still restrict where you can work. Check the source for current availability and requirements.</p>
+<partial name="_CommunityActionNavigation" />
+<h1>Recent job listings</h1>
+<p>Browse a sample of recent listings, mainly remote roles and jobs in Europe and the UK. Remote jobs may still restrict where you can work. Check the source for current availability and requirements.</p>
+<p>For broader local coverage, visit <a href="https://www.jobbank.gc.ca/jobsearch" rel="noreferrer">Canada Job Bank</a> or <a href="https://www.usajobs.gov/" rel="noreferrer">USAJOBS</a>. Their listings are not included here.</p>
 <form asp-action="Jobs" method="get" class="mb-4">
     <div asp-validation-summary="All" class="text-danger"></div>
     <div class="row g-3">
@@ -82,4 +83,3 @@
         }
     }
 }
-<p>For broader local coverage, visit <a href="https://www.jobbank.gc.ca/jobsearch" rel="noreferrer">Canada Job Bank</a> or <a href="https://www.usajobs.gov/" rel="noreferrer">USAJOBS</a>. Their listings are not included here.</p>

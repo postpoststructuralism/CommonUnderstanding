@@ -3,10 +3,11 @@
 @{
     ViewData["Title"] = "Your starter plan";
     var intake = Model.Intake;
+    var reviewed = Model.ReviewedProfile ?? WorkProfile.FromIntake(intake);
 }
-<a asp-action="Transition">Edit my intake</a>
+<partial name="_CommunityActionNavigation" />
 <h1>Your starter plan</h1>
-<p>Your intake is saved. These are suggested next steps, not job matches or an eligibility decision.</p>
+<p>Your plan is saved. These are suggested next steps, not job matches or an eligibility decision.</p>
 <ol>
     @if (intake.Situation is WorkSituation.LostJob or WorkSituation.ReducedHours || intake.Urgency == WorkUrgency.Immediate)
     {
@@ -23,9 +24,13 @@
     }
     @if (intake.OpenToCooperatives || intake.OpenToTimeBanking)
     {
-        <li>Use the <a asp-action="Economy">alternative economies guide</a> to explore @(intake.OpenToCooperatives && intake.OpenToTimeBanking ? "worker cooperatives and time banking" : intake.OpenToCooperatives ? "worker cooperatives" : "time banking"). Check whether the opportunity offers pay, ownership or an exchange of time.</li>
+        <li>Read the <a asp-action="Economy">cooperative economy ideas</a> for background on alternatives to conventional employment. If you explore @(intake.OpenToCooperatives && intake.OpenToTimeBanking ? "worker cooperatives and time banking" : intake.OpenToCooperatives ? "worker cooperatives" : "time banking"), check whether each opportunity offers pay, ownership or an exchange of time.</li>
     }
 </ol>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" asp-action="Jobs" asp-route-remoteOnly="@intake.Remote">Browse jobs</a>
+    <a class="btn btn-outline-primary" asp-action="Transition" asp-fragment="private-plan">Edit my plan</a>
+</div>
 <h2>Your skills to build on</h2>
 <p class="text-break" style="white-space: pre-wrap">@intake.Skills</p>
 @if (!string.IsNullOrWhiteSpace(intake.Interests))
@@ -34,39 +39,89 @@
     <p class="text-break" style="white-space: pre-wrap">@intake.Interests</p>
 }
 <section class="my-4" aria-labelledby="transition-adviser">
-    <h2 id="transition-adviser">Ask the CU transition adviser</h2>
-    <p>Get AI-generated next steps and job search ideas. Only your selected situation, urgency, and remote work, cooperative and time banking preferences go to the configured AI provider. Your written answers and CU conversations are not sent. The reply is not saved to chat or your plan.</p>
+    <h2 id="transition-adviser">Optional: Ask the AI adviser</h2>
+    <p>Review and edit the work profile below. Only these profile fields, selected listing details, and planning roles are sent to the configured AI provider. CU does not send your account identity, other saved answers, or conversations. Edits here and the AI reply are not saved to your plan. Leave out names, contact details, and sensitive personal information.</p>
     @if (Model.AdviceError is not null)
     {
         <p class="alert alert-warning" role="alert">@Model.AdviceError</p>
     }
     @if (Model.Advice is { } advice)
     {
-        <h3 class="h5">AI-generated next steps</h3>
-        <ol>
-            @foreach (var step in advice.NextSteps)
-            {
-                <li class="text-break">@step</li>
-            }
-        </ol>
-        <p>Try a suggested search, then adjust it on the board. These are search ideas, not verified openings.</p>
+        <h3 class="h5">How the AI understood your profile</h3>
+        <p class="text-break">@advice.ProfileSummary</p>
+        <p class="text-break"><strong>Suggested next step:</strong> @advice.NextStep</p>
+        <h3 class="h5">Cooperative economy contributions</h3>
+        <p>These roles come from the <a asp-action="Viability">staffing scenarios</a>. They describe community needs, not vacancies, funding, or promised income.</p>
+        @if (advice.Economy.Count == 0)
+        {
+            <p>No planning roles were suggested for this profile.</p>
+        }
         <ul>
-            @foreach (var term in advice.SearchTerms)
+            @foreach (var path in advice.Economy)
             {
-                <li><a asp-action="Jobs" asp-route-keyword="@term" asp-route-remoteOnly="@intake.Remote">@term</a></li>
+                <li class="text-break"><strong>@path.Role.Name</strong> (@path.Role.Category): @path.Why <strong>First step:</strong> @path.FirstStep</li>
+            }
+        </ul>
+        <h3 class="h5">Recent job leads</h3>
+        <p>Suggestions are based on a limited feed sample and listing titles and locations, not full job descriptions or eligibility checks.</p>
+        @if (advice.Sources.Any(source => !source.Available))
+        {
+            <p>Unavailable feeds: @string.Join(", ", advice.Sources.Where(source => !source.Available).Select(source => source.Source)).</p>
+        }
+        @if (advice.Jobs.Count == 0)
+        {
+            <p>No leads were suggested from the available listings. <a asp-action="Jobs">Browse jobs directly</a>.</p>
+        }
+        <ul>
+            @foreach (var lead in advice.Jobs)
+            {
+                <li class="mb-2 text-break">
+                    <a href="@lead.Job.SourceLink.AbsoluteUri" rel="noreferrer">@lead.Job.Title</a> &middot; @lead.Job.Source &middot; @lead.Job.PostedAt.ToString("yyyy-MM-dd")
+                    <div>@lead.Why <strong>Check:</strong> @lead.Check</div>
+                </li>
             }
         </ul>
     }
-    else
-    {
-        <form asp-action="Advice" method="post">
-            <div class="form-check mb-2">
-                <input class="form-check-input" type="checkbox" id="transition-consent" name="consent" value="true" required />
-                <label class="form-check-label" for="transition-consent">Send these selections to the AI provider for this request.</label>
-            </div>
-            <button class="btn btn-outline-primary" type="submit">Suggest my next steps</button>
-        </form>
-    }
+    <partial name="_WorkInterview" />
+    <form asp-action="Advice" asp-fragment="transition-adviser" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3">
+            <label class="form-label" for="profile-strengths">Strengths and work experience</label>
+            <textarea class="form-control" id="profile-strengths" name="ReviewedProfile.Strengths" maxlength="500" rows="2" required>@reviewed.Strengths</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="profile-needs">What you need from work (for example pay, schedule, or urgency)</label>
+            <textarea class="form-control" id="profile-needs" name="ReviewedProfile.Needs" maxlength="500" rows="2" required>@reviewed.Needs</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="profile-urgency">How soon do you need income or work?</label>
+            <select class="form-select" id="profile-urgency" name="ReviewedProfile.Urgency" required>
+                <option value="">Choose a timeframe</option>
+                @foreach (var option in Html.GetEnumSelectList<WorkUrgency>())
+                {
+                    <option value="@option.Value" selected="@(option.Value == ((int?)reviewed.Urgency)?.ToString())">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="profile-goals">Skills or experience you want to build (optional)</label>
+            <textarea class="form-control" id="profile-goals" name="ReviewedProfile.DevelopmentGoals" maxlength="500" rows="2">@reviewed.DevelopmentGoals</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="profile-location">City or region (optional)</label>
+            <input class="form-control" id="profile-location" name="ReviewedProfile.Location" value="@reviewed.Location" maxlength="120" />
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="profile-remote" name="ReviewedProfile.RemoteOnly" value="true" checked="@reviewed.RemoteOnly" />
+            <label class="form-check-label" for="profile-remote">Look for remote listings only</label>
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="transition-consent" name="ReviewedProfile.Consent" value="true" required />
+            <label class="form-check-label" for="transition-consent">I reviewed this profile and agree to send it to the AI provider for this request.</label>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Find job leads and community roles</button>
+    </form>
 </section>
-<p><a class="btn btn-primary" asp-action="Jobs" asp-route-remoteOnly="@intake.Remote">Browse live job listings</a></p>
-<a asp-action="Index">Back to Community Action</a>
+@section Scripts {
+    <script src="~/js/work-transition-interview.js" asp-append-version="true" defer></script>
+}

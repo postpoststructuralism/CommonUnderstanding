@@ -1,24 +1,40 @@
 @{
-    ViewData["Title"] = "Economic Theory - Building a Collaborative Economy";
+    ViewData["Title"] = "Cooperative economy ideas";
 }
 
-<partial name="_EconomyNavigation" />
-<div class="alert alert-info">This is the original AnythingApp theory roadmap. Its examples, costs and projected outcomes are illustrative scenarios, not measured results, guaranteed benefits or services currently offered by Common Understanding.</div>
-<div class="container py-5">
-    <!-- Hero Section -->
-    <div class="text-center mb-5">
-        <h1 class="display-3 fw-bold mb-3">Building a Collaborative Economy</h1>
-        <p class="lead text-muted mb-4">
-            From wage supplementation to self-sufficiency: A roadmap to shared prosperity
-        </p>
-    </div>
+<partial name="_CommunityActionNavigation" />
+<h1>Cooperative economy ideas</h1>
+<p>Explore a proposed roadmap adapted from AnythingApp. These are planning scenarios, not measured results, guaranteed benefits, or services offered by Common Understanding.</p>
+<div class="row g-4 mb-4">
+    <section class="col-md-6" aria-labelledby="economy-roadmap">
+        <h2 class="h4" id="economy-roadmap">The six-phase roadmap</h2>
+        <ol class="mb-0">
+            <li><a href="#phase-1">Improve pay and working relationships.</a></li>
+            <li><a href="#phase-2">Identify demand before committing resources.</a></li>
+            <li><a href="#phase-3">Match people's skills to practical needs.</a></li>
+            <li><a href="#phase-4">Pool and reinvest shared resources.</a></li>
+            <li><a href="#phase-5">Build storefronts, workshops, and other facilities.</a></li>
+            <li><a href="#phase-6">Connect suppliers, producers, and distributors.</a></li>
+        </ol>
+    </section>
+    <section class="col-md-6" aria-labelledby="economy-resources">
+        <h2 class="h4" id="economy-resources">Explore the planning resources</h2>
+        <ul class="mb-0">
+            <li><a asp-action="Viability">Staffing and viability scenarios</a></li>
+            <li><a asp-action="Matching">Matching skills to needs</a></li>
+            <li><a asp-action="SupplyChains">Industrial supply-chain scenarios</a></li>
+            <li><a asp-action="Network">Community network examples</a></li>
+        </ul>
+    </section>
+</div>
+<div>
 
     <!-- Phase 1: Fair Relationships -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-1">
         <div class="col-12">
-            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <div class="card-body p-5 text-white">
-                    <h2 class="display-5 fw-bold mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-light text-primary me-3">Phase 1</span>
                         Fair Economic Relationships
                     </h2>
@@ -40,7 +56,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="p-4 rounded" style="background: rgba(255,255,255,0.15);">
-                                <h4 class="mb-3">✅ Our Intervention</h4>
+                                <h4 class="mb-3">Proposed intervention</h4>
                                 <ul class="mb-0">
                                     <li><strong>Transparent wage supplements:</strong> Members see exactly how we calculate fair pay</li>
                                     <li><strong>Democratic governance:</strong> Workers vote on modifier percentages</li>
@@ -64,11 +80,11 @@
     </div>
 
     <!-- Phase 2: Eliminate Waste -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-2">
         <div class="col-12">
-            <div class="card border-0 shadow-lg">
-                <div class="card-body p-5">
-                    <h2 class="display-5 fw-bold mb-3 text-success">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-success text-white me-3">Phase 2</span>
                         Eliminate Waste Through Rational Planning
                     </h2>
@@ -122,10 +138,10 @@
                     </div>
 
                     <div class="alert alert-success">
-                        <h5 class="mb-2"><strong>📈 Real-World Example:</strong></h5>
+                        <h5 class="mb-2"><strong>Illustrative scenario: Farm orders</strong></h5>
                         <p class="mb-0">
                             <strong>Scenario:</strong> 500 members pre-commit to weekly vegetable boxes ($25/week).
-                            That's $12,500/week guaranteed revenue. Farmer knows exactly what to plant, when to harvest,
+                            In this scenario, orders would total $12,500 per week. The farmer can plan what to plant, when to harvest,
                             how many boxes to pack. No guessing. No waste. No risk. Pure efficiency.
                         </p>
                     </div>
@@ -135,11 +151,11 @@
     </div>
 
     <!-- Phase 3: Help People Help Themselves -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-3">
         <div class="col-12">
-            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                <div class="card-body p-5 text-white">
-                    <h2 class="display-5 fw-bold mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-light text-danger me-3">Phase 3</span>
                         Opportunity Identification & Community Support
                     </h2>
@@ -181,7 +197,7 @@
                         </p>
                         <p class="mb-0">
                             In our system, Sarah sees "120 families pre-committed to $500/month childcare."
-                            That's $60,000/month guaranteed. She starts her co-op daycare right away. Families pay 50% less.
+                            The scenario assumes $60,000 per month in commitments and costs to families 50% below the comparison price. Neither figure is a measured outcome.
                             Sarah earns 3x more. Everyone wins.
                         </p>
                     </div>
@@ -191,11 +207,11 @@
     </div>
 
     <!-- Phase 4: Capital Accumulation -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-4">
         <div class="col-12">
-            <div class="card border-0 shadow-lg">
-                <div class="card-body p-5">
-                    <h2 class="display-5 fw-bold mb-3 text-primary">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-primary text-white me-3">Phase 4</span>
                         Collective Capital Formation
                     </h2>
@@ -236,7 +252,7 @@
 
                     <div class="card bg-light">
                         <div class="card-body">
-                            <h5 class="mb-3"><strong>📊 Capital Accumulation Model:</strong></h5>
+                            <h5 class="mb-3"><strong>Illustrative capital accumulation model</strong></h5>
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <h6 class="text-primary">Year 1: Bootstrap Phase</h6>
@@ -279,11 +295,11 @@
     </div>
 
     <!-- Phase 5: Physical Infrastructure -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-5">
         <div class="col-12">
-            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
-                <div class="card-body p-5">
-                    <h2 class="display-5 fw-bold mb-3 text-white">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-light text-warning me-3">Phase 5</span>
                         Brick & Mortar: Building Self-Sufficiency
                     </h2>
@@ -337,7 +353,7 @@
                     </div>
 
                     <div class="alert alert-light mb-0">
-                        <h5 class="mb-2"><strong>🌍 Integration Example: Food System</strong></h5>
+                        <h5 class="mb-2"><strong>Illustrative scenario: Food system</strong></h5>
                         <p class="mb-2">
                             <strong>Step 1:</strong> Community farm grows vegetables →
                             <strong>Step 2:</strong> Aquaponics provides fish protein →
@@ -358,11 +374,11 @@
     </div>
 
     <!-- Phase 6: Supply Chain Integration -->
-    <div class="row mb-5">
+    <div class="row mb-4" id="phase-6">
         <div class="col-12">
-            <div class="card border-0 shadow-lg">
-                <div class="card-body p-5">
-                    <h2 class="display-5 fw-bold mb-3 text-dark">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-3">
                         <span class="badge bg-dark text-white me-3">Phase 6</span>
                         Integrated Supply Chains
                     </h2>
@@ -371,7 +387,7 @@
                     </p>
 
                     <div class="mb-4">
-                        <h4 class="mb-3">🔗 Supply Chain Transformation</h4>
+                        <h4 class="mb-3">Illustrative supply-chain comparisons</h4>
                         <div class="table-responsive">
                             <table class="table table-bordered">
                                 <thead class="table-dark">
@@ -419,7 +435,7 @@
                     </div>
 
                     <div class="alert alert-info">
-                        <h5 class="mb-2"><strong>🎯 Real-World Target: Solar Panels</strong></h5>
+                        <h5 class="mb-2"><strong>Illustrative scenario: Solar panel costs</strong></h5>
                         <p class="mb-2">
                             <strong>Current System:</strong> Chinese factory ($2k panels) → Distributor markup ($3k) →
                             Installer markup ($5k) → Retail to customer ($8k-12k)
@@ -441,9 +457,9 @@
     <!-- Final Vision: Shared Prosperity -->
     <div class="row mb-5">
         <div class="col-12">
-            <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <div class="card-body p-5 text-white">
-                    <h2 class="display-4 fw-bold mb-4 text-center">🌟 The End State: Shared Prosperity</h2>
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h3 mb-4">The roadmap's goal: Shared prosperity</h2>
 
                     <div class="row g-4 mb-4">
                         <div class="col-md-6">
@@ -484,15 +500,7 @@
                         </p>
                     </div>
 
-                    <div class="text-center">
-                        <h3 class="mb-3">This is not utopian fantasy. This is practical, achievable, rational.</h3>
-                        <p class="lead mb-4">Every phase builds on the last. Every member makes it stronger. Every day brings us closer.</p>
-                        <div class="d-flex justify-content-center gap-3">
-                            <a asp-action="Transition" class="btn btn-light btn-lg">Open Work Transition Intake</a>
-                            <a asp-action="Viability" class="btn btn-outline-light btn-lg">View Economic Viability</a>
-                            <a asp-action="Network" class="btn btn-outline-light btn-lg">Explore the Community Network</a>
-                        </div>
-                    </div>
+                    <p class="mb-0">The phases describe how the proposed model might develop, not a timetable or promise of results.</p>
                 </div>
             </div>
         </div>

@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Matching skills to needs";
 }
-<partial name="_EconomyNavigation" />
+<partial name="_CommunityActionNavigation" />
+<a asp-action="Economy">Back to cooperative economy ideas</a>
 <h1>Matching skills to needs</h1>
 <p>Start with what a person can offer and what people actually need. A job title is one clue, not the limit of someone's abilities. A warehouse worker, for example, might bring inventory, scheduling and safety skills to a local food distributor or a tool library.</p>
 <h2>Different kinds of matches</h2>
@@ -14,13 +15,12 @@
 </ul>
 <h2>What makes a match practical</h2>
 <p>Consider pay, hours, location, access needs, training and any required credentials. Keep urgent income needs separate from longer-term interests. A good match on skills can still fail on schedule or pay.</p>
-<h2>Matching dashboard</h2>
+<h2>Request board activity</h2>
 <p>The original dashboard distinguishes capacity utilization, needs fulfillment, time to match, equity and wage supplementation coverage. These measure different outcomes: accepting an offer does not prove that the work was completed, and a match count does not show whether access was equitable.</p>
 <dl>
-    <dt>CU requests</dt><dd>@Model.Requests</dd>
-    <dt>Requests with an accepted offer</dt><dd>@Model.Accepted</dd>
-    <dt>Closed requests with an accepted offer</dt><dd>@Model.ClosedWithAcceptance</dd>
+    <dt>Requests and member offers</dt><dd>@Model.Posts</dd>
+    <dt>Posts with an accepted response</dt><dd>@Model.Accepted</dd>
+    <dt>Closed posts with an accepted response</dt><dd>@Model.ClosedWithAcceptance</dd>
+    <dt>Posts marked help delivered by their owner</dt><dd>@Model.HelpDelivered</dd>
 </dl>
-<p>These counts cover only the CU request board. Other matching pools and economic health measures are not collected here.</p>
-<p>The intake below helps organize next steps. It does not search live jobs, score candidates or send information to employers.</p>
-<a class="btn btn-primary" asp-action="Transition">Start or update job-loss intake</a>
+<p>These counts cover only the <a asp-action="Requests">CU request board</a> and <a asp-action="Offers">member offers</a>, not job matches. Delivery is self-reported and is not inferred from acceptance or closure alone.</p>

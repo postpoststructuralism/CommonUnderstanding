@@ -1,0 +1,28 @@
+<section class="card my-3" aria-labelledby="work-interview-title" data-work-interview hidden>
+    <div class="card-body">
+        <h3 class="h5" id="work-interview-title">Find out what fits you right now</h3>
+        <p>React to a few work situations. There are no right answers. This is a reflection exercise, not a psychological test. Nothing is sent until you review the work profile and ask the adviser.</p>
+        <button type="button" class="btn btn-outline-primary" data-interview-start>Start the short interview</button>
+        <div data-interview-card hidden>
+            <p class="text-muted mb-1" data-interview-progress></p>
+            <h4 class="h5" data-interview-question tabindex="-1"></h4>
+            <p class="small">Swipe right for Fits me or left for Not for me, or use the buttons.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary" data-interview-answer="no">Not for me</button>
+                <button type="button" class="btn btn-outline-primary" data-interview-answer="yes">Fits me</button>
+                <button type="button" class="btn btn-link" data-interview-answer="skip">Not sure / skip</button>
+                <button type="button" class="btn btn-link" data-interview-back>Previous</button>
+            </div>
+        </div>
+        <div data-interview-review hidden>
+            <h4 class="h5" data-interview-review-title tabindex="-1">Review what to add</h4>
+            <p>Uncheck anything you would rather leave out. You can edit the wording in the profile below.</p>
+            <div data-interview-summary></div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-outline-primary" data-interview-apply>Add selected notes to my profile</button>
+                <button type="button" class="btn btn-link" data-interview-edit>Review answers</button>
+            </div>
+        </div>
+        <p class="small mt-2 mb-0" role="status" data-interview-status></p>
+    </div>
+</section>

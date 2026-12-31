@@ -1,15 +1,28 @@
 @using CommonUnderstanding.Models.CommunityAction
 @model TransitionIntakeInput
 @{
-    ViewData["Title"] = "Job-loss intake";
+    ViewData["Title"] = "Work transition";
+    var hasPlan = ViewData["HasStarterPlan"] is true;
 }
-<partial name="_EconomyNavigation" />
-<h1>Job-loss and work transition intake</h1>
-<p>Tell us what has changed and what kind of work would help. Your answers are tied to your account and are not posted to the request board or sent to employers. Do not include contact details, a full address or sensitive financial information.</p>
-<p>Save your intake for a starter plan and an optional AI adviser, or <a asp-action="Jobs">browse live job listings without filling out the intake</a>.</p>
+<partial name="_CommunityActionNavigation" />
+<h1>Work transition</h1>
+<p>Find work or make a plan for your next steps. You can do either on its own.</p>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" asp-action="Jobs">Browse jobs</a>
+    @if (hasPlan)
+    {
+        <a class="btn btn-primary" asp-action="StarterPlan">View my plan</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" href="#private-plan">Make a private plan</a>
+    }
+</div>
+<h2 id="private-plan" tabindex="-1">@(hasPlan ? "Update your private plan" : "Make a private plan")</h2>
+<p>Your answers are saved to your account and are not posted to the request board or sent to employers. Do not include contact details, a full address or sensitive financial information.</p>
 <form asp-action="Transition" method="post">
     <fieldset>
-    <legend class="h4">1. Your situation</legend>
+    <legend class="h5">1. Your situation</legend>
     <div class="mb-3">
         <label class="form-label" asp-for="Situation">What brings you here?</label>
         <select class="form-select" asp-for="Situation" asp-items="Html.GetEnumSelectList<WorkSituation>()" required><option value="">Choose a situation</option></select>
@@ -22,7 +35,7 @@
     </div>
     </fieldset>
     <fieldset>
-    <legend class="h4">2. Your experience and skills</legend>
+    <legend class="h5">2. Your experience and skills</legend>
     <div class="mb-3">
         <label class="form-label" asp-for="PreviousRole">Previous or current role (optional)</label>
         <input class="form-control" asp-for="PreviousRole" maxlength="120" />
@@ -35,7 +48,7 @@
     </div>
     </fieldset>
     <fieldset>
-    <legend class="h4">3. Where and what you want to do next</legend>
+    <legend class="h5">3. Where and what you want to do next</legend>
     <div class="mb-3">
         <label class="form-label" asp-for="Location">City or region (optional)</label>
         <input class="form-control" asp-for="Location" maxlength="120" />
@@ -48,7 +61,7 @@
     </div>
     </fieldset>
     <fieldset class="mb-3">
-        <legend class="h4">4. Options to explore</legend>
+        <legend class="h5">4. Options to explore</legend>
         <div class="form-check"><input class="form-check-input" asp-for="Remote" /><label class="form-check-label" asp-for="Remote">Remote work</label></div>
         <div class="form-check"><input class="form-check-input" asp-for="OpenToCooperatives" /><label class="form-check-label" asp-for="OpenToCooperatives">Worker cooperatives</label></div>
         <div class="form-check"><input class="form-check-input" asp-for="OpenToTimeBanking" /><label class="form-check-label" asp-for="OpenToTimeBanking">Time banking</label></div>

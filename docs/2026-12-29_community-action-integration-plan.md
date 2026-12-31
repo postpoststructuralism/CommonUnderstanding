@@ -75,12 +75,36 @@ This plan proposes no infrastructure creation, budget increase, or changes to cr
 
 ## 6. Minimal verification
 
+### Running development checklist
+
+Checked means implemented; unverified hosted behavior is tracked separately. Update this checklist whenever a slice ships or a hosted check passes.
+
+- [x] Ship the signed-in request board: post, offer help, accept and close.
+- [x] Group Community Action into requests, work transition, and cooperative-economy planning resources.
+- [x] Ship a private starter plan, opt-in profile adviser, and recent job listings with source attribution.
+- [x] Ground adviser leads in retrieved listings and cooperative suggestions in catalog roles, not invented vacancies.
+- [x] Add a short optional card interview with skip, back, and an editable review before sharing.
+- [x] Walk through the request lifecycle on Azure with two developer accounts. On 2026-12-30, the user posted the labeled test request, offered help from a second account, and accepted and closed it as the owner. The hosted owner view showed both Closed and Accepted. The test record was left closed.
+- [x] Walk through the signed-in interview and adviser locally using a synthetic profile and model/feed fixtures. Verified selective sharing, remote-only filtering, partial-feed warnings, source links, a catalog-backed contribution with a first step, and exactly one retry after a malformed reply. No hosted records or external providers were used in this check.
+- [ ] Check the interview and live adviser with a synthetic signed-in profile on Azure; review job relevance, missing requirements and cooperative next steps.
+  - 2026-12-30: The user reported that the adviser worked after the retry fix. This does not yet verify recommendation quality or the full interview flow.
+- [ ] Pilot the interview with consenting users; improve questions that misread constraints, confuse interest with skill, or omit important work needs.
+- [x] Ship opt-in member offers and manual selection of a response. Owners can close a post normally or explicitly record that accepted help was delivered. Private intake and interview data are not used. Applied the additive migration and verified the hosted sign-in gate on December 30, 2026.
+- [ ] Walk through member offers on Azure with two developer accounts, including verifying that closing and reporting delivery are distinct.
+  - 2026-12-30: Two synthetic-account HTTP walkthroughs passed locally. Both posted an offer, requested help, and accepted the response. Closing normally left the delivery count at zero; marking help delivered incremented it to one. Signed-in Azure verification remains open; no hosted test posts were created.
+- [ ] Pilot a real community group with named organizers and agreed membership and moderation rules.
+- [ ] Scope payments or logistics separately only if there is demand and accountable ownership.
+
+The interview borrows from [O*NET's work-interest framework](https://www.onetcenter.org/IP.html) for activity preferences, the [Theory of Work Adjustment](https://vpr.psych.umn.edu/theory-work-adjustment) for person–environment fit, and [Social Cognitive Career Theory](https://doi.org/10.1006/jvbe.1994.1027) for keeping confidence, practice and practical barriers distinct. The cards are original prompts, not validated scales or a RIASEC score. Responses are temporary, skipped answers produce no inference, and only notes the user adds to the editable profile can be sent with the existing per-request consent. The interview does not infer personality, ability, eligibility, or psychological conditions.
+
 - Use an existing developer account and a throwaway request to check the path once. Reuse developer accounts where distinct actors are necessary; do not build a fixture system. Check that a signed-out visitor cannot reach the board. No second walkthrough, broad regression suite or standalone cost review by default.
 - If the module breaks the shared app, revert the deployment or disable the route using existing configuration. Reset only disposable module records if needed; leave unrelated CU data alone.
 
 ### Use the first slice
 
 Apply the `AddCommunityAction` migration through CU's existing database deployment path. Sign in with any existing Common Understanding account and open **Resources → Community Action**. No separate login or allowlist is required. Use two accounts to post, offer help, accept the offer and close the request. The board shows the latest 50 requests.
+
+The Community Action hub separates three paths: **Ask for or offer help** opens the request board (`/community-action/requests`); **Find work or make a plan** offers recent listings and a private starter plan independently; **Explore cooperative economy ideas** opens the six-phase proposal and its planning resources. The existing detail and transition URLs still work. Posting makes a request visible to signed-in members; accepting an offer records one selection without sending a notification or arranging contact. The economy examples and staffing projections are not services, job openings, or affiliations.
 
 Independent deployment, moderation workflows and access for real users are future decisions, not prerequisites.
 
@@ -94,7 +118,8 @@ The guided job-loss intake saves one editable record per signed-in CU account an
 
 Deployed to `common-understanding-v2` on 2026-12-30 without schema changes. Azure reported a successful deployment; the health endpoint returned HTTP 200, and the intake, plan and board redirected signed-out requests to CU login. The signed-in adviser and feed retrieval were not exercised on Azure.
 
-- Save the intake, then opt in on the starter plan to get AI-generated next steps and editable job searches. CU sends only the selected situation, urgency and three work-option toggles through its existing model chain and AI access policy. It does not send written answers, identity or conversation history, run Wikipedia lookup, or save the generated reply. Suggestions are not job matches.
+- Save the intake, then review and optionally edit the work profile on the starter plan. With explicit consent, CU sends only that profile, a shortlist of recent listing titles and locations, and catalog role descriptions through its existing model chain and AI access policy. It does not send account identity or other intake answers, run Wikipedia lookup, or save the submitted profile or generated reply. Feed providers receive only fixed feed requests. Job leads are limited to the retrieved shortlist, and cooperative contributions reference planning roles, not vacancies. Both are suggestions for the job seeker, not applicant assessments or eligibility decisions.
 - The signed-in [job board](../CommonUnderstanding/Views/CommunityAction/Jobs.cshtml) also works without an intake. It searches a bounded sample of recent listings by job title, employer, source-listed location and remote status. Only attributed listing metadata is shown, with source links and a separate apply link where the feed supplies one. Feed requests use fixed URLs: search terms and intake data stay in CU. Each feed is checked on demand, cached for an hour on success (at least five minutes on failure), and reported separately. Listings with a known expiry in the past are excluded, but postings may close sooner.
 - Enabled feeds: [Arbeitnow](https://www.arbeitnow.com/blog/job-board-api) (Europe and UK; contact the provider before commercial use), [Remote OK](https://remoteok.com/api) (followed source links and no logo), [Jobicy](https://jobicy.com/jobs-rss-feed) (free listing links, not the paid direct ATS tier), [We Work Remotely](https://weworkremotely.com/remote-job-rss-feed), and [Himalayas](https://himalayas.app/api) (source and unchanged apply URL). Canada Job Bank and USAJOBS are link-outs; no approved live integration is configured. Remotive is excluded because its public API terms restrict using listings to collect signups. Recheck provider permissions and quotas before opening the board to real users.
 - No schema changes, paid job APIs, background polling, résumé uploads, applicant ranking or automated applications.
+- Adviser reliability: a rejected model reply triggers at most one budgeted retry within the existing request deadline. Both replies must pass the same listing and role validation. Logs record the failure category and response length, not profile or reply text.

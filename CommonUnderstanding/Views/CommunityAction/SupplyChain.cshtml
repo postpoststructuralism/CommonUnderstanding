@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = Model.Name;
 }
-<partial name="_EconomyNavigation" />
+<partial name="_CommunityActionNavigation" />
+<a asp-action="SupplyChains">Back to industrial supply chains</a>
 <h1>@Model.Name</h1>
 <p>@Model.Description</p>
 <p>These are planning targets. Current employment and industrial job ladder data have not been imported.</p>

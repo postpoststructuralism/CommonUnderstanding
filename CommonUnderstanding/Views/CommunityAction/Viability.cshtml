@@ -3,7 +3,8 @@
     ViewData["Title"] = "Economic viability analysis";
     var priorities = new[] { "Essential", "Critical", "Important", "Supporting" };
 }
-<partial name="_EconomyNavigation" />
+<partial name="_CommunityActionNavigation" />
+<a asp-action="Economy">Back to cooperative economy ideas</a>
 <h1>Economic viability analysis</h1>
 <p>Explore the original 88 profession requirements across four priority levels. Targets scale the original staffing assumptions to the scenario population; they are planning estimates, not current staffing or vacancies.</p>
 <form asp-action="Viability" method="get" class="mb-4">
@@ -18,6 +19,7 @@
     <p>@rows.Count professions; @rows.Sum(row => Model.Population * row.PerThousand / 1000).ToString("N0") target positions.</p>
     <div class="table-responsive">
         <table class="table table-striped">
+            <caption>@priority staffing scenario estimates, not current vacancies</caption>
             <thead><tr><th scope="col">Profession</th><th scope="col">Sector</th><th scope="col">Typical roles</th><th scope="col">Per 1,000</th><th scope="col">Target</th></tr></thead>
             <tbody>
             @foreach (var row in rows)

@@ -1,0 +1,29 @@
+@model IReadOnlyList<CommonUnderstanding.Models.CommunityAction.ActionRequest>
+@{
+    var offers = ViewData["Offers"] is true;
+    ViewData["Title"] = offers ? "Member offers" : "Request board";
+}
+<partial name="_CommunityActionNavigation" />
+<h1>@ViewData["Title"]</h1>
+<nav aria-label="Board sections" class="d-flex gap-3 mb-3">
+    <a asp-action="Requests" aria-current="@(offers ? null : "page")">Requests for help</a>
+    <a asp-action="Offers" aria-current="@(offers ? "page" : null)">Member offers</a>
+</nav>
+<p>@(offers ? "Browse non-monetary help that members have chosen to offer. The person who posted the offer chooses whom to help." : "Post a non-monetary request or offer to help with one.")</p>
+<a class="btn btn-primary mb-3" asp-action="@(offers ? "CreateOffer" : "Create")">@(offers ? "Post an offer" : "Post a request")</a>
+@if (Model.Count == 0)
+{
+    <p>@(offers ? "No offers yet. Post one to let other members know what help you can provide." : "No requests yet. Post one to let other members know how they can help.")</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var request in Model)
+        {
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <a asp-action="Details" asp-route-id="@request.Id">@request.Title</a>
+                <span class="text-muted">@request.Status</span>
+            </li>
+        }
+    </ul>
+}

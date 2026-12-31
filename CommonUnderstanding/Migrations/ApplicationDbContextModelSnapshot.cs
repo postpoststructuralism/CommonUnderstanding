@@ -387,6 +387,12 @@ namespace CommonUnderstanding.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<bool>("HelpDelivered")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOffer")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Location")
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
