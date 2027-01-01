@@ -479,6 +479,81 @@ namespace CommonUnderstanding.Migrations
                     b.ToTable("CommunityActionNodeListings");
                 });
 
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.NodeExchange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("Committed")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<int?>("Delivered")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FirstOption")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Need")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Needed")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("SecondOption")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId");
+
+                    b.HasIndex("RequesterId");
+
+                    b.ToTable("CommunityActionNodeExchanges");
+                });
+
+            modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.NodeVolunteerCapacity", b =>
+                {
+                    b.Property<Guid>("NodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Allocated")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Confirmed")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("NodeId", "Day");
+
+                    b.ToTable("CommunityActionVolunteerCapacity");
+                });
+
             modelBuilder.Entity("CommonUnderstanding.Models.CommunityAction.NodeWorkItem", b =>
                 {
                     b.Property<Guid>("Id")

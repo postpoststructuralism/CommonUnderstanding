@@ -53,6 +53,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CommunityActionService>();
 builder.Services.AddScoped<NodePlanningService>();
 builder.Services.AddScoped<EconomicNodeNetworkService>();
+builder.Services.AddScoped<NodeExchangeService>();
 builder.Services.AddScoped<TransitionAdviser>();
 builder.Services.AddSingleton<TransitionJobBoardService>();
 builder.Services.AddHttpClient(nameof(TransitionJobBoardService), TransitionJobBoardService.ConfigureClient)

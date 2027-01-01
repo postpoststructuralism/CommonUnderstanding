@@ -22,6 +22,7 @@
     </form>
 }
 <h2>Connections</h2>
+<p><a class="btn btn-outline-primary" asp-controller="NodeExchange" asp-action="Index" asp-route-nodeId="@Model.Node.Id">Plan shared work</a></p>
 <p><a class="text-decoration-underline" asp-action="Directory">Find other nodes</a></p>
 @if (TempData["ConnectionMessage"] is string message) { <p role="status">@message</p> }
 @if (Model.Connections.Count == 0) { <p>No connections or requests yet.</p> }

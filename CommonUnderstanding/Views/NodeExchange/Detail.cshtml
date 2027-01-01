@@ -1,0 +1,76 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model NodeExchangeDetail
+@{
+    var plan = Model.Plan;
+    ViewData["Title"] = plan.Need;
+}
+<a asp-action="Index" asp-route-nodeId="@Model.NodeId">Back to shared plans</a>
+<h1>@plan.Need</h1>
+<p><strong>@plan.Needed volunteer hours needed</strong> · @plan.Day.ToString("D")</p>
+@if (TempData["ExchangeError"] is string error) { <p class="alert alert-warning" role="alert">@error</p> }
+@if (plan.Committed is { } committed)
+{
+    <h2>Agreed contribution</h2>
+    <p>@committed hours committed · @(plan.Needed - committed) hours not covered by this agreement.</p>
+    @if (plan.DecisionNote is { Length: > 0 } note) { <p><strong>Why this option:</strong> @note</p> }
+    @if (plan.Delivered is { } delivered)
+    {
+        <p><strong>@delivered hours received.</strong> @(plan.Needed - delivered) hours of the original need remain unmet.</p>
+    }
+    else if (Model.IsRequester)
+    {
+        <form asp-action="Deliver" asp-route-nodeId="@Model.NodeId" asp-route-id="@plan.Id" method="post">
+            <label for="delivery-hours">Hours actually received</label>
+            <input id="delivery-hours" name="hours" type="number" min="0" max="@committed" required class="form-control mb-2" />
+            <button class="btn btn-primary">Record delivery</button>
+        </form>
+    }
+}
+else if (!Model.Connected)
+{
+    <p>The nodes aren't connected. This plan can't be approved.</p>
+}
+else if (plan.FirstOption is { } first)
+{
+    <h2>Compare contributions</h2>
+    <p>@Model.Confirmed hours confirmed for the day · @Model.Allocated already committed · <strong>@Model.Available available</strong>.</p>
+    <p>The providing node approves options only if they fit available capacity. No hours are reserved until the requesting node accepts one.</p>
+    <div class="row g-3">
+        @foreach (var option in new int?[] { first, plan.SecondOption }.OfType<int>())
+        {
+            <section class="col-md-6"><div class="card p-3 h-100">
+                <h3 class="h5">@option hours contributed</h3>
+                <p>@(plan.Needed - option) hours of need remain.</p>
+                @if (option > Model.Available) { <p>Not enough confirmed hours remain for this option.</p> }
+                else
+                {
+                    <p>@(Model.Available - option) confirmed hours would remain available to the provider.</p>
+                    @if (Model.IsRequester)
+                    {
+                        <form asp-action="Approve" asp-route-nodeId="@Model.NodeId" asp-route-id="@plan.Id" method="post">
+                            <input type="hidden" name="hours" value="@option" />
+                            <label for="option-note-@option">Why this option? (optional)</label>
+                            <input id="option-note-@option" name="note" maxlength="400" class="form-control mb-2" />
+                            <button class="btn btn-primary">Accept @option hours</button>
+                        </form>
+                    }
+                }
+            </div></section>
+        }
+    </div>
+}
+else if (!Model.IsRequester)
+{
+    <h2>Propose a contribution</h2>
+    <p>Count only hours volunteers have agreed to give. By submitting, you approve either proposed option, subject to capacity when the other node accepts.</p>
+    <form asp-action="Propose" asp-route-nodeId="@Model.NodeId" asp-route-id="@plan.Id" method="post">
+        <label for="confirmed">Total confirmed hours for this day</label>
+        <input id="confirmed" name="confirmed" type="number" min="1" max="10000" value="@(Model.Confirmed > 0 ? (int?)Model.Confirmed : null)" required class="form-control mb-2" />
+        <label for="first">Hours you could contribute</label>
+        <input id="first" name="first" type="number" min="1" max="@plan.Needed" required class="form-control mb-2" />
+        <label for="second">Alternative number of hours (optional)</label>
+        <input id="second" name="second" type="number" min="1" max="@plan.Needed" class="form-control mb-3" />
+        <button class="btn btn-primary">Approve and send options</button>
+    </form>
+}
+else { <p>Waiting for the other node to propose hours.</p> }

@@ -130,6 +130,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Models.CommunityAction.PlanningNode> CommunityActionPlanningNodes => Set<Models.CommunityAction.PlanningNode>();
     public DbSet<Models.CommunityAction.EconomicNodeListing> CommunityActionNodeListings => Set<Models.CommunityAction.EconomicNodeListing>();
     public DbSet<Models.CommunityAction.EconomicNodeConnection> CommunityActionNodeConnections => Set<Models.CommunityAction.EconomicNodeConnection>();
+    public DbSet<Models.CommunityAction.NodeExchange> CommunityActionNodeExchanges => Set<Models.CommunityAction.NodeExchange>();
+    public DbSet<Models.CommunityAction.NodeVolunteerCapacity> CommunityActionVolunteerCapacity => Set<Models.CommunityAction.NodeVolunteerCapacity>();
     public DbSet<Models.CommunityAction.NodeWorkItem> CommunityActionNodeWork => Set<Models.CommunityAction.NodeWorkItem>();
     public DbSet<AiUsageCounter> AiUsageCounters => Set<AiUsageCounter>();
 
@@ -224,6 +226,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Models.CommunityAction.EconomicNodeListing>()
             .HasOne<Models.CommunityAction.PlanningNode>().WithOne().HasForeignKey<Models.CommunityAction.EconomicNodeListing>(listing => listing.NodeId);
         modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>().HasIndex(connection => connection.ToId);
+        modelBuilder.Entity<Models.CommunityAction.NodeExchange>().HasIndex(plan => plan.RequesterId);
+        modelBuilder.Entity<Models.CommunityAction.NodeExchange>().HasIndex(plan => plan.ProviderId);
         modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>()
             .HasOne<Models.CommunityAction.EconomicNodeListing>().WithMany().HasForeignKey(connection => connection.FromId).OnDelete(DeleteBehavior.NoAction);
         modelBuilder.Entity<Models.CommunityAction.EconomicNodeConnection>()

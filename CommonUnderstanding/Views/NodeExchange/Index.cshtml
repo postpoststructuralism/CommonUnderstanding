@@ -1,0 +1,33 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model NodeExchangeIndex
+@{ ViewData["Title"] = "Plan shared work"; }
+<a asp-controller="EconomicNodeNetwork" asp-action="Connections" asp-route-id="@Model.Node.Id">Back to connections</a>
+<h1>Plan shared work</h1>
+<p>Ask a connected node to help with a specific need. This pilot plans volunteer hours on one day. Only the two node managers can see each request.</p>
+@if (Model.Partners.Count > 0)
+{
+    <form asp-action="Create" asp-route-nodeId="@Model.Node.Id" method="post" class="card p-3 mb-4">
+        <h2 class="h4">Share a need</h2>
+        <label for="need">What needs doing?</label>
+        <input id="need" name="need" maxlength="160" required class="form-control mb-2" />
+        <label for="provider">Which node could help?</label>
+        <select id="provider" name="provider" required class="form-select mb-2">
+            @foreach (var partner in Model.Partners) { <option value="@partner.OtherId">@partner.Name</option> }
+        </select>
+        <label for="day">On what day?</label>
+        <input id="day" name="day" type="date" required class="form-control mb-2" />
+        <label for="hours">How many volunteer hours are needed?</label>
+        <input id="hours" name="hours" type="number" min="1" max="10000" required class="form-control mb-3" />
+        <div><button class="btn btn-primary" type="submit">Send need</button></div>
+    </form>
+}
+else { <p>Accept a connection before starting a new request.</p> }
+<h2>Your shared plans</h2>
+@if (Model.Plans.Count == 0) { <p>No shared plans yet.</p> }
+<ul>
+    @foreach (var plan in Model.Plans)
+    {
+        <li><a class="text-decoration-underline" asp-action="Detail" asp-route-nodeId="@Model.Node.Id" asp-route-id="@plan.Id">@plan.Need</a>
+            · @plan.Day.ToString("d") · @(plan.Delivered.HasValue ? "Delivery recorded" : plan.Committed.HasValue ? "Agreed" : plan.FirstOption.HasValue ? "Ready to review" : "Awaiting proposal")</li>
+    }
+</ul>

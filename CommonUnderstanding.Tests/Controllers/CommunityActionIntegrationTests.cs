@@ -30,6 +30,7 @@ public class CommunityActionIntegrationTests
                 services.AddScoped<CommunityActionService>();
                 services.AddScoped<NodePlanningService>();
                 services.AddScoped<EconomicNodeNetworkService>();
+                services.AddScoped<NodeExchangeService>();
                 services.AddMemoryCache();
                 services.AddHttpClient();
                 services.AddSingleton(TimeProvider.System);
@@ -427,6 +428,66 @@ public class CommunityActionIntegrationTests
         Assert.Contains(vancouver.Nodes, node => node.Slug == "vancouver-repair");
         Assert.All(EconomyCatalog.Nodes.Where(node => node.IsGeographic), node =>
             Assert.Contains(places, place => place.Nodes.Contains(node)));
+    }
+
+    [Fact]
+    public async Task ConnectedNodesCompareApproveAndRecordDeliveryWithoutDoubleBooking()
+    {
+        using var host = await StartHostAsync();
+        using var requester = host.GetTestClient();
+        using var provider = host.GetTestClient();
+        requester.DefaultRequestHeaders.Add("Test-Account", "requester");
+        provider.DefaultRequestHeaders.Add("Test-Account", "provider");
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var a = new PlanningNode { Name = "Bakery", StewardId = "requester" };
+        var b = new PlanningNode { Name = "Delivery cooperative", StewardId = "provider" };
+        db.CommunityActionPlanningNodes.AddRange(a, b);
+        db.CommunityActionNodeListings.AddRange(new EconomicNodeListing { NodeId = a.Id, Name = a.Name },
+            new EconomicNodeListing { NodeId = b.Id, Name = b.Name });
+        db.CommunityActionNodeConnections.Add(new() { FromId = a.Id, ToId = b.Id, Kind = EconomicConnectionKind.Geography, Accepted = true });
+        await db.SaveChangesAsync();
+        const string root = "/community-action/planning";
+        var ap = $"{root}/{a.Id}/exchanges";
+        var bp = $"{root}/{b.Id}/exchanges";
+        var (_, token) = await ReadFormAsync(requester, ap);
+
+        async Task<string> SendNeed(string need)
+        {
+            using var response = await SendAsync(requester, ap, token, ("provider", b.Id.ToString()), ("need", need),
+                ("day", "2027-01-09"), ("hours", "10"));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            return Assert.IsType<Uri>(response.Headers.Location).ToString();
+        }
+
+        var first = await SendNeed("Deliver bread");
+        var second = await SendNeed("Deliver produce");
+        Assert.Equal(HttpStatusCode.NotFound, (await provider.GetAsync(first)).StatusCode);
+        foreach (var path in new[] { first, second })
+        {
+            var providerPath = bp + "/" + path.Split('/')[^1];
+            var (_, providerToken) = await ReadFormAsync(provider, providerPath);
+            using var proposal = await SendAsync(provider, providerPath + "/proposal", providerToken,
+                ("confirmed", "8"), ("first", "6"), ("second", "10"));
+            Assert.Equal(HttpStatusCode.Redirect, proposal.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(provider, providerPath + "/approve", providerToken, ("hours", "6"))).StatusCode);
+        }
+
+        var comparison = await requester.GetStringAsync(first);
+        Assert.Contains("4 hours of need remain", comparison);
+        Assert.Contains("2 confirmed hours would remain available", comparison);
+        Assert.Contains("Not enough confirmed hours remain for this option", comparison);
+        Assert.DoesNotContain("Accept 10 hours", comparison);
+        Assert.Equal(0, (await db.CommunityActionVolunteerCapacity.AsNoTracking().SingleAsync()).Allocated);
+        Assert.Equal(HttpStatusCode.Redirect, (await SendAsync(requester, first + "/approve", token, ("hours", "10"))).StatusCode);
+        Assert.Equal(0, (await db.CommunityActionVolunteerCapacity.AsNoTracking().SingleAsync()).Allocated);
+        Assert.Equal(HttpStatusCode.Redirect, (await SendAsync(requester, first + "/approve", token, ("hours", "6"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await SendAsync(requester, second + "/approve", token, ("hours", "6"))).StatusCode);
+        Assert.Equal(6, (await db.CommunityActionVolunteerCapacity.AsNoTracking().SingleAsync()).Allocated);
+        Assert.Contains("6 hours committed", await requester.GetStringAsync(first));
+        Assert.DoesNotContain("Agreed contribution", await requester.GetStringAsync(second));
+        Assert.Equal(HttpStatusCode.Redirect, (await SendAsync(requester, first + "/delivery", token, ("hours", "5"))).StatusCode);
+        Assert.Contains("5 hours received", await requester.GetStringAsync(first));
     }
 
     private static async Task<(string Html, string Token)> ReadFormAsync(HttpClient client, string path)

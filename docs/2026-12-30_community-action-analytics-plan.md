@@ -1,6 +1,8 @@
 # Community Action: analytics for node planning
 
-**Date:** 2026-12-31 · **Status:** Private drafts, opt-in discovery, and mutual connections implemented. Cross-node economic planning remains proposed.
+**Date:** 2026-12-31 · **Status:** Private drafts, opt-in discovery, mutual connections, and a cross-node volunteer-hours pilot implemented.
+
+From a node's **Listing and connections** screen, open **Plan shared work**. A node manager sends a need for a specific day to a connected node. The provider enters the total confirmed volunteer hours for its node that day and proposes up to two options. The comparison shows hours still needed and provider capacity remaining. Proposals don't reserve hours. The requester's acceptance reserves one feasible option against the shared daily total; the requester can later record actual hours received. The two node managers alone can see each plan. This pilot doesn't manage individual volunteer schedules, cancellations, materials, or payments. Disconnecting prevents new agreements but preserves existing commitments and delivery records.
 
 Switch between **Hierarchy** and **Map** in the example network. The map adapts AnythingApp's ride-share Leaflet/OpenStreetMap setup and uses approximate regional and city centres. Co-located nodes share a marker, node profiles link to their location, and a text list works without the map. Unlocated examples and member listings are not assigned inferred coordinates.
 
