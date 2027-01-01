@@ -1,0 +1,76 @@
+@using CommonUnderstanding.Models.CommunityAction
+@model CommonUnderstanding.Controllers.PaidWorkSimulationController.DemoInput
+@{
+    ViewData["Title"] = "Paid work simulation";
+}
+<a asp-controller="CommunityAction" asp-action="Index">Community Action</a>
+<h1>Paid work simulation</h1>
+<p class="lead">Compare four paid services on one roster and see what happens when fuel costs rise.</p>
+<p>All hours and amounts are simulated (CAD). Nothing is booked, paid, or saved between runs.</p>
+<p>The $@PaidWorkSimulation.RideQuote.ToString("0.00") ride contract holds four of eight roster hours. Delivery, cleaning, and reuse request the remaining hours in that order. Each block is booked in full or left unmet. They have separate customers and earn revenue on booked work.</p>
+
+<form asp-action="Index" method="post" class="mb-4">
+    <div class="mb-3">
+        <label asp-for="DeliveryHours" class="form-label">Merchant delivery hours (0–8)</label>
+        <input asp-for="DeliveryHours" min="0" max="8" class="form-control" />
+        <span asp-validation-for="DeliveryHours" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CleaningHours" class="form-label">Commercial cleaning hours (0–8)</label>
+        <input asp-for="CleaningHours" min="0" max="8" class="form-control" />
+        <span asp-validation-for="CleaningHours" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ReuseHours" class="form-label">Reuse intake hours (0–8)</label>
+        <input asp-for="ReuseHours" min="0" max="8" class="form-control" />
+        <span asp-validation-for="ReuseHours" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="FuelShock" class="form-check-input" />
+        <label asp-for="FuelShock" class="form-check-label">Fuel shock: add $60 to fulfilled rides and $10 per booked delivery hour without reducing pay or changing bookings</label>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Outcome" class="form-label">Ride outcome</label>
+        <select asp-for="Outcome" asp-items="Html.GetEnumSelectList<RideOutcome>()" class="form-select"></select>
+        <span asp-validation-for="Outcome" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="FundTraining" class="form-check-input" />
+        <label asp-for="FundTraining" class="form-check-label">Set aside $50 for two hours of future delivery training if the portfolio close covers it</label>
+        <span asp-validation-for="FundTraining" class="text-danger d-block"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Run simulation</button>
+</form>
+
+@if (Model.Result is { } result)
+{
+    <h2>Capacity at booking</h2>
+    <p>Ride hours reserved: @result.RideHours. Roster hours still free: @result.FreeHours. Requested hours left unmet: @result.UnmetHours.</p>
+    <div class="table-responsive mb-3">
+        <table class="table">
+            <caption>Other contracts at settlement (booked blocks assumed fulfilled)</caption>
+            <thead><tr><th scope="col">Service</th><th scope="col">Quote/hour</th><th scope="col">Booked hours</th><th scope="col">Unmet hours</th><th scope="col">Revenue</th><th scope="col">Pay</th><th scope="col">Costs</th><th scope="col">Contribution</th></tr></thead>
+            <tbody>
+            @foreach (var block in result.OtherWork)
+            {
+                <tr><th scope="row">@block.Service</th><td>@block.HourlyQuote.ToString("0.00")</td><td>@block.ReservedHours</td><td>@block.UnmetHours</td><td>@block.Revenue.ToString("0.00")</td><td>@block.Pay.ToString("0.00")</td><td>@block.Cost.ToString("0.00")</td><td>@block.Contribution.ToString("0.00")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <h2>Ride settlement: @Model.Outcome</h2>
+    <dl class="row">
+        <dt class="col-sm-6">Ride revenue</dt><dd class="col-sm-6">$@result.RideRevenue.ToString("0.00")</dd>
+        <dt class="col-sm-6">Protected worker pay</dt><dd class="col-sm-6">$@result.WorkerPay.ToString("0.00")</dd>
+        <dt class="col-sm-6">Operating costs</dt><dd class="col-sm-6">$@result.OperatingCosts.ToString("0.00")</dd>
+        <dt class="col-sm-6">Required reserve</dt><dd class="col-sm-6">$@result.Reserves.ToString("0.00")</dd>
+    </dl>
+    <h2>Portfolio close</h2>
+    <dl class="row">
+        <dt class="col-sm-6">Total worker pay</dt><dd class="col-sm-6">$@result.TotalWorkerPay.ToString("0.00")</dd>
+        <dt class="col-sm-6">Balance after reserve</dt><dd class="col-sm-6">@result.Close.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-CA"))</dd>
+        <dt class="col-sm-6">Available to allocate</dt><dd class="col-sm-6">$@result.Available.ToString("0.00")</dd>
+        <dt class="col-sm-6">Delivery training allocation</dt><dd class="col-sm-6">$@result.TrainingAllocation.ToString("0.00")</dd>
+        <dt class="col-sm-6">Unallocated surplus</dt><dd class="col-sm-6">$@result.UnallocatedSurplus.ToString("0.00")</dd>
+    </dl>
+}
